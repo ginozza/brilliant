@@ -1,0 +1,200 @@
+[
+  {
+    "profile": "engineering",
+    "mode": "baseline",
+    "answer": "3",
+    "exact": true,
+    "seconds": 1.1482,
+    "calls": 1,
+    "input_tokens": 34,
+    "output_tokens": 1,
+    "finish": "stop"
+  },
+  {
+    "profile": "engineering",
+    "mode": "harness",
+    "answer": "3",
+    "exact": true,
+    "seconds": 0.347,
+    "calls": 1,
+    "input_tokens": 41,
+    "output_tokens": 1,
+    "finish": "stop"
+  },
+  {
+    "profile": "engineering",
+    "mode": "profile",
+    "answer": "3",
+    "exact": true,
+    "seconds": 0.7872,
+    "calls": 1,
+    "input_tokens": 107,
+    "output_tokens": 1,
+    "finish": "stop"
+  },
+  {
+    "profile": "founder",
+    "mode": "baseline",
+    "answer": "20",
+    "exact": true,
+    "seconds": 0.3086,
+    "calls": 1,
+    "input_tokens": 35,
+    "output_tokens": 2,
+    "finish": "stop"
+  },
+  {
+    "profile": "founder",
+    "mode": "harness",
+    "answer": "20",
+    "exact": true,
+    "seconds": 0.3614,
+    "calls": 1,
+    "input_tokens": 42,
+    "output_tokens": 2,
+    "finish": "stop"
+  },
+  {
+    "profile": "founder",
+    "mode": "profile",
+    "answer": "20",
+    "exact": true,
+    "seconds": 0.8127,
+    "calls": 1,
+    "input_tokens": 106,
+    "output_tokens": 2,
+    "finish": "stop"
+  },
+  {
+    "profile": "personal-finance",
+    "mode": "baseline",
+    "answer": "55",
+    "exact": true,
+    "seconds": 0.3793,
+    "calls": 1,
+    "input_tokens": 38,
+    "output_tokens": 2,
+    "finish": "stop"
+  },
+  {
+    "profile": "personal-finance",
+    "mode": "harness",
+    "answer": "55",
+    "exact": true,
+    "seconds": 0.3733,
+    "calls": 1,
+    "input_tokens": 45,
+    "output_tokens": 2,
+    "finish": "stop"
+  },
+  {
+    "profile": "personal-finance",
+    "mode": "profile",
+    "answer": "55",
+    "exact": true,
+    "seconds": 0.862,
+    "calls": 1,
+    "input_tokens": 116,
+    "output_tokens": 2,
+    "finish": "stop"
+  },
+  {
+    "profile": "creator-studio",
+    "mode": "baseline",
+    "answer": "8",
+    "exact": false,
+    "seconds": 0.2674,
+    "calls": 1,
+    "input_tokens": 33,
+    "output_tokens": 1,
+    "finish": "stop"
+  },
+  {
+    "profile": "creator-studio",
+    "mode": "harness",
+    "answer": "7200",
+    "exact": false,
+    "seconds": 0.3916,
+    "calls": 1,
+    "input_tokens": 40,
+    "output_tokens": 4,
+    "finish": "stop"
+  },
+  {
+    "profile": "creator-studio",
+    "mode": "profile",
+    "answer": "72",
+    "exact": false,
+    "seconds": 1.1526,
+    "calls": 1,
+    "input_tokens": 104,
+    "output_tokens": 2,
+    "finish": "stop"
+  },
+  {
+    "profile": "research-lab",
+    "mode": "baseline",
+    "answer": "6",
+    "exact": true,
+    "seconds": 0.4111,
+    "calls": 1,
+    "input_tokens": 38,
+    "output_tokens": 1,
+    "finish": "stop"
+  },
+  {
+    "profile": "research-lab",
+    "mode": "harness",
+    "answer": "6",
+    "exact": true,
+    "seconds": 0.3887,
+    "calls": 1,
+    "input_tokens": 45,
+    "output_tokens": 1,
+    "finish": "stop"
+  },
+  {
+    "profile": "research-lab",
+    "mode": "profile",
+    "answer": "6",
+    "exact": true,
+    "seconds": 0.6402,
+    "calls": 1,
+    "input_tokens": 100,
+    "output_tokens": 1,
+    "finish": "stop"
+  },
+  {
+    "profile": "automation",
+    "mode": "baseline",
+    "answer": "5",
+    "exact": false,
+    "seconds": 0.3675,
+    "calls": 1,
+    "input_tokens": 47,
+    "output_tokens": 1,
+    "finish": "stop"
+  },
+  {
+    "profile": "automation",
+    "mode": "harness",
+    "answer": "5",
+    "exact": false,
+    "seconds": 0.4273,
+    "calls": 1,
+    "input_tokens": 54,
+    "output_tokens": 1,
+    "finish": "stop"
+  },
+  {
+    "profile": "automation",
+    "mode": "profile",
+    "answer": "5",
+    "exact": false,
+    "seconds": 0.7425,
+    "calls": 1,
+    "input_tokens": 117,
+    "output_tokens": 1,
+    "finish": "stop"
+  }
+]

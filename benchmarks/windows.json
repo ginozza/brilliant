@@ -1,0 +1,200 @@
+[
+  {
+    "profile": "engineering",
+    "mode": "baseline",
+    "answer": "In Python, the `len()` function returns the number of elements in an iterable, which is the length of the iterable.\n\nSo, the",
+    "exact": false,
+    "seconds": 2.0666,
+    "calls": 1,
+    "input_tokens": 35,
+    "output_tokens": 32,
+    "finish": "length"
+  },
+  {
+    "profile": "engineering",
+    "mode": "harness",
+    "answer": "In Python, the `len()` function returns the number of elements in an iterable, which is the length of the iterable.\n\nSo, the",
+    "exact": false,
+    "seconds": 0.3546,
+    "calls": 1,
+    "input_tokens": 42,
+    "output_tokens": 32,
+    "finish": "length"
+  },
+  {
+    "profile": "engineering",
+    "mode": "profile",
+    "answer": "Python's built-in `len()` function returns the number of elements in an iterable, which is 4 in this case.",
+    "exact": false,
+    "seconds": 0.5811,
+    "calls": 1,
+    "input_tokens": 129,
+    "output_tokens": 27,
+    "finish": "stop"
+  },
+  {
+    "profile": "founder",
+    "mode": "baseline",
+    "answer": "To find the number of customers who converted, we need to calculate the percentage of customers who converted.\n\nThe percentage of customers who converted is 10",
+    "exact": false,
+    "seconds": 0.3438,
+    "calls": 1,
+    "input_tokens": 36,
+    "output_tokens": 32,
+    "finish": "length"
+  },
+  {
+    "profile": "founder",
+    "mode": "harness",
+    "answer": "To find the number of customers converted, we need to calculate the percentage of customers who converted and then divide by the total number of customers.\n\nThe percentage",
+    "exact": false,
+    "seconds": 0.3378,
+    "calls": 1,
+    "input_tokens": 43,
+    "output_tokens": 32,
+    "finish": "length"
+  },
+  {
+    "profile": "founder",
+    "mode": "profile",
+    "answer": "10% of 200 is 0.10 x 200 = 20.\n\nSo, 10%",
+    "exact": false,
+    "seconds": 0.449,
+    "calls": 1,
+    "input_tokens": 123,
+    "output_tokens": 32,
+    "finish": "length"
+  },
+  {
+    "profile": "personal-finance",
+    "mode": "baseline",
+    "answer": "To find the remaining amount, we need to subtract the total spending from the total budget.\n\nTotal budget: 80\nTotal spending: 2",
+    "exact": false,
+    "seconds": 0.296,
+    "calls": 1,
+    "input_tokens": 39,
+    "output_tokens": 32,
+    "finish": "length"
+  },
+  {
+    "profile": "personal-finance",
+    "mode": "harness",
+    "answer": "To find the remaining amount, we need to subtract the total spending from the budget.\n\nThe total budget is 80 and the total spending is ",
+    "exact": false,
+    "seconds": 0.3122,
+    "calls": 1,
+    "input_tokens": 46,
+    "output_tokens": 32,
+    "finish": "length"
+  },
+  {
+    "profile": "personal-finance",
+    "mode": "profile",
+    "answer": "For a hypothetical budget of 80 and spending of 25, the remaining amount is 80 - 25 = 55.",
+    "exact": false,
+    "seconds": 0.4737,
+    "calls": 1,
+    "input_tokens": 138,
+    "output_tokens": 31,
+    "finish": "stop"
+  },
+  {
+    "profile": "creator-studio",
+    "mode": "baseline",
+    "answer": "To find the number of frames at 24 fps for exactly 2 seconds, we need to divide the total number of frames by the number of frames",
+    "exact": false,
+    "seconds": 0.2627,
+    "calls": 1,
+    "input_tokens": 35,
+    "output_tokens": 32,
+    "finish": "length"
+  },
+  {
+    "profile": "creator-studio",
+    "mode": "harness",
+    "answer": "To find the number of frames at 24 fps for exactly 2 seconds, we need to calculate the number of frames in 2 seconds.\n",
+    "exact": false,
+    "seconds": 0.2971,
+    "calls": 1,
+    "input_tokens": 42,
+    "output_tokens": 32,
+    "finish": "length"
+  },
+  {
+    "profile": "creator-studio",
+    "mode": "profile",
+    "answer": "To find the number of frames at 24 fps for exactly 2 seconds, we need to divide the total number of frames by the number of frames",
+    "exact": false,
+    "seconds": 0.4429,
+    "calls": 1,
+    "input_tokens": 123,
+    "output_tokens": 32,
+    "finish": "length"
+  },
+  {
+    "profile": "research-lab",
+    "mode": "baseline",
+    "answer": "B reports 6 samples.",
+    "exact": false,
+    "seconds": 0.1223,
+    "calls": 1,
+    "input_tokens": 39,
+    "output_tokens": 6,
+    "finish": "stop"
+  },
+  {
+    "profile": "research-lab",
+    "mode": "harness",
+    "answer": "B reports 6 samples.\n\nThe number of samples in source A is 8, and in source B, it reports 6 samples.",
+    "exact": false,
+    "seconds": 0.3059,
+    "calls": 1,
+    "input_tokens": 46,
+    "output_tokens": 30,
+    "finish": "stop"
+  },
+  {
+    "profile": "research-lab",
+    "mode": "profile",
+    "answer": "B reports 6 samples.",
+    "exact": false,
+    "seconds": 0.2834,
+    "calls": 1,
+    "input_tokens": 123,
+    "output_tokens": 6,
+    "finish": "stop"
+  },
+  {
+    "profile": "automation",
+    "mode": "baseline",
+    "answer": "To find the number of runs before 01:00, we need to calculate the number of runs that occur before 01:00.",
+    "exact": false,
+    "seconds": 0.3044,
+    "calls": 1,
+    "input_tokens": 48,
+    "output_tokens": 32,
+    "finish": "length"
+  },
+  {
+    "profile": "automation",
+    "mode": "harness",
+    "answer": "To find the number of runs before 01:00, we need to calculate the number of runs that occur before 01:00.",
+    "exact": false,
+    "seconds": 0.3104,
+    "calls": 1,
+    "input_tokens": 55,
+    "output_tokens": 32,
+    "finish": "length"
+  },
+  {
+    "profile": "automation",
+    "mode": "profile",
+    "answer": "La schedulación de 15 minutos de 00:00 como 01:00 es una semana de ",
+    "exact": false,
+    "seconds": 0.4782,
+    "calls": 1,
+    "input_tokens": 131,
+    "output_tokens": 32,
+    "finish": "length"
+  }
+]

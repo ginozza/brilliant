@@ -1,0 +1,9 @@
+{
+  "tokenizer": "Qwen2.5-0.5B-Instruct Q4_K_M, no BOS",
+  "query": "revisar código y regresiones",
+  "catalog_toml": 2623,
+  "selected": 136,
+  "symbols": "bridge recall retrieval",
+  "map": 1002,
+  "focus": 32
+}

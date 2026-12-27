@@ -1,0 +1,7 @@
+# Arquitectura
+
+cli.py registra argparse, resuelve el directorio dedicado y serializa comandos por almacén mediante FileLock. Cada módulo de confianza registra un handler que recibe home y approve y devuelve datos serializables. Los módulos cargados se distribuyen con el programa. No hay carga automática de Python desde habilidades ni permisos de ejecución para un modelo.
+
+core.py compila catalog.toml y perfiles JSON del usuario. state.json contiene preferencias, índices, memoria explícita y trazas de flujos. Los cambios del JSON pasan por archivo temporal, fsync y reemplazo. Las bases de cada dominio utilizan transacciones SQLite. No existe una transacción distribuida entre archivos y SQLite. events.jsonl conserva estado, operación, consentimiento, duración y tipo de excepción. Los informes están en projects. El flujo de work.py escoge un proyecto, filtra perfiles, comprueba huellas, recupera notas, arma un mensaje acotado y entrega texto entre especialistas. La respuesta nunca se evalúa como código.
+
+skills.py maneja instalación y revisión. ecosystem gestiona herramientas, servicios y exportaciones a clientes. studio conserva proyectos audiovisuales en rutas elegidas. recovery.py cifra el almacén. Para incorporar una extensión crea un paquete con register(subparsers), asígnale handler y regístralo en cli.parser. Revisa primero la frontera de consentimiento y añade pruebas de rechazo y recuperación.

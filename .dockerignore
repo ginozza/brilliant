@@ -1,0 +1,12 @@
+*
+!brilliant
+!brilliant/**
+!docs
+!docs/*/README.md
+!pyproject.toml
+!uv.lock
+!README.md
+!LICENSE
+**/__pycache__
+**/node_modules
+**/.env*

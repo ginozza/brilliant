@@ -1,0 +1,7 @@
+# 001 · Procesamiento local y consentimiento
+
+La CLI facilita scripts, SSH y máquinas sin navegador. Se descarta un panel hasta que haya necesidad de un servidor. Python 3.11 ofrece pathlib y tomllib en los tres sistemas. uv fija el entorno, pip permite instalar la rueda. No se asume winget, Homebrew, mise, apt, pacman ni dnf. Cada extensión registra comandos con register(subparsers) y asigna handler(args). Solo se carga código de la distribución.
+
+Los perfiles y agentes son documentos. Se resuelven dependencias antes de guardar. Un bloqueo serializa cambios. El estado se reemplaza atómicamente. Se separan los recursos de skills para interoperar con clientes nativos. Las copias incluyen datos locales cifrados. La configuración del usuario fuera de la aplicación queda fuera de las migraciones.
+
+Para tareas secuenciales pequeñas, un traspaso de texto acotado evita necesitar un servicio persistente. [LangGraph](https://docs.langchain.com/oss/python/langgraph/overview) ofrece persistencia para grafos largos y [Agents SDK](https://openai.github.io/openai-agents-python/) incorpora trazas y delegación. Se difiere su uso para mantener el modo sin modelo y evitar telemetría implícita. Se adopta [Agent Skills](https://agentskills.io/specification) como formato de intercambio y el principio de consentimiento de [MCP](https://modelcontextprotocol.io/specification/2025-03-26). Consultas del 27 de diciembre de 2026.

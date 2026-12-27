@@ -1,0 +1,45 @@
+[build-system]
+requires=["hatchling==1.29.0"]
+build-backend="hatchling.build"
+
+[project]
+name="brilliant-personal-os"
+version="0.4.0"
+license="MIT"
+license-files=["LICENSE"]
+description="Brilliant · espacio de trabajo local para especialistas y proyectos"
+requires-python=">=3.11"
+dependencies=["PyYAML==6.0.5","packaging==26.4","filelock==4.7.0","cryptography==51.0.1","pypdf==7.4.2"]
+[project.scripts]
+brilliant="brilliant.cli:main"
+pai="brilliant.cli:main"
+
+[project.optional-dependencies]
+bridge = [
+    "mcp>=1.26,<2",
+    "numpy>=2.4.6",
+    "onnxruntime>=1.32.0",
+    "pathspec>=0.12",
+    "tokenizers==0.22.2",
+]
+
+[tool.hatch.build.targets.wheel]
+packages=["brilliant"]
+exclude=["**/node_modules/**","**/__pycache__/**","**/.cache/**","**/out/**"]
+[dependency-groups]
+dev=["pytest==9.2.0","ruff==0.17.8","pytest-cov>=6"]
+[tool.pytest.ini_options]
+testpaths=["tests"]
+[tool.ruff]
+target-version="py311"
+[tool.hatch.build.targets.wheel.force-include]
+"docs/agents/README.md" = "brilliant/guides/agents.md"
+"docs/skills/README.md" = "brilliant/guides/skills.md"
+"docs/studio/README.md" = "brilliant/guides/studio.md"
+"docs/domains/README.md" = "brilliant/guides/domains.md"
+"docs/automation/README.md" = "brilliant/guides/automation.md"
+"docs/integrations/README.md" = "brilliant/guides/integrations.md"
+"docs/tools/README.md" = "brilliant/guides/tools.md"
+"docs/projects/README.md" = "brilliant/guides/projects.md"
+"docs/memory/README.md" = "brilliant/guides/memory.md"
+"docs/backup-and-restore/README.md" = "brilliant/guides/backup-and-restore.md"

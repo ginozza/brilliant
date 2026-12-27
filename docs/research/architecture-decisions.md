@@ -1,0 +1,9 @@
+# Decisiones basadas en la investigación
+
+Consulta de fuentes primarias del 27 de diciembre de 2026. Las recomendaciones son de Brilliant.
+
+1. **CLI primero.** Una interfaz de comandos permite repetir tareas en PowerShell, terminal, CI y WSL con salida estructurada. Un panel web añadiría autenticación y una superficie de red local. Un cliente gráfico exigiría empaquetado propio por plataforma.
+2. **Intercambio explícito.** Separar [Agent Skills](https://agentskills.io/specification) para procedimientos y [MCP](https://modelcontextprotocol.io/specification/latest) para herramientas. Declarar solo archivos propios, rechazar conflictos y mantener instantáneas. El coste es requerir revisión manual de configuraciones existentes.
+3. **Orquestación acotada.** [Agents SDK](https://openai.github.io/openai-agents-python/) ofrece handoffs y trazas. [LangGraph](https://docs.langchain.com/oss/python/langgraph/overview) encaja cuando se requieren grafos persistentes de ejecución. [Temporal](https://github.com/temporalio/temporal) aporta durabilidad distribuida. Para flujos personales secuenciales se eligió composición local con roles y pasos explícitos. Escalar cuando haya trabajadores concurrentes, compensaciones o reintentos distribuidos.
+4. **Contexto mínimo.** Conservar preferencias y decisiones por ámbito, transferir solo objetivo, evidencia, incertidumbre y siguiente verificación. Registrar el resultado local y evitar datos privados en trazas. [OpenTelemetry](https://opentelemetry.io/docs/) es candidato si varios procesos requieren correlación. Sin exportador remoto predeterminado.
+5. **Producción separada de inferencia.** Conservar composición y validación con [FFmpeg](https://ffmpeg.org/ffmpeg-filters.html) aun sin GPU. Aislar [ComfyUI](https://docs.comfy.org/) y sus dependencias del entorno de trabajo principal. No incorporar pesos a copias portátiles.
