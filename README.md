@@ -4,11 +4,11 @@
   <p>Local-first workspace for specialist workflows, project indexing, personal operations, and media production.</p>
 
   <p>
-    <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.4.0-09090B?style=flat-square" alt="Version 0.4.0" /></a>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-09090B?style=flat-square" alt="MIT License" /></a>
-    <a href="pyproject.toml"><img src="https://img.shields.io/badge/python-3.11%2B-09090B?style=flat-square" alt="Python 3.11+" /></a>
-    <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-09090B?style=flat-square" alt="Platforms: Windows, macOS, Linux" />
-    <a href="docs/decisions/001-local.md"><img src="https://img.shields.io/badge/architecture-local--first-09090B?style=flat-square" alt="Local-first architecture" /></a>
+    <a href="CHANGELOG.md"><img src="docs/assets/badges/version.svg" alt="Version 0.4.0"></a>
+    <a href="LICENSE"><img src="docs/assets/badges/license.svg" alt="MIT License"></a>
+    <a href="pyproject.toml"><img src="docs/assets/badges/python.svg" alt="Python 3.11+"></a>
+    <img src="docs/assets/badges/platform.svg" alt="Platforms: Windows, macOS, Linux">
+    <a href="docs/decisions/001-local.md"><img src="docs/assets/badges/local-first.svg" alt="Local-first architecture"></a>
   </p>
 </div>
 
