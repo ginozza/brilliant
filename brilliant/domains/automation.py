@@ -37,15 +37,15 @@ def webhook(args: Namespace) -> dict:
     variable = "BRILLIANT_" + args.provider.upper() + "_WEBHOOK"
     url = os.getenv(variable)
     if not url:
-        raise ValueError(f"Sin conexión. Define {variable} en el entorno.")
+        raise ValueError(f"Offline. Set {variable} in the environment.")
     body = read_small(Path(args.file), 250_000)
     if not isinstance(json.loads(body), dict):
-        raise TypeError("El mensaje debe ser un objeto JSON.")
+        raise TypeError("Payload must be a JSON object.")
     try:
         _, status = request(url, body, local=True)
     except (ValueError, OverflowError, OSError):
         raise ValueError(
-            "No se confirmó la entrega. Verifica el historial del proveedor antes de reintentar."
+            "Delivery could not be confirmed. Check provider history before retrying."
         ) from None
     return {"accepted_http": int(status), "provider": args.provider}
 
@@ -56,7 +56,7 @@ def browser(args: Namespace) -> dict:
         from playwright.sync_api import Error, sync_playwright
     except ImportError:
         raise ValueError(
-            "Instala playwright y ejecuta python -m playwright install chromium."
+            "Install playwright and run python -m playwright install chromium."
         ) from None
     html = read_small(Path(args.file), 1_000_000).decode("utf-8-sig")
     try:
@@ -80,7 +80,7 @@ def browser(args: Namespace) -> dict:
             }
     except Error:
         raise ValueError(
-            "Revisa el selector CSS y la instalación de Chromium con sandbox."
+            "Check the CSS selector and sandboxed Chromium installation."
         ) from None
 
 
@@ -89,7 +89,7 @@ def handle(args: Namespace) -> dict:
     with database(args, "planner", SCHEMA) as db:
         if op == "schedule":
             if not 0 <= args.repeat_days <= 3650:
-                raise ValueError("La repetición debe estar entre 0 y 3650 días.")
+                raise ValueError("Repeat interval must be between 0 and 3650 days.")
             row = db.execute(
                 "INSERT INTO rules(label,due,period) VALUES(?,?,?)",
                 (required(args.title), timestamp(args.at), args.repeat_days),
@@ -165,28 +165,28 @@ def register(group):
     command(
         group,
         "schedule",
-        "Programar creación de tarea",
+        "Schedule task creation",
         handle,
         "at",
         "title",
         ("--repeat-days", {"type": int, "default": 0}),
     )
-    command(group, "tick", "Procesar reglas vencidas", handle)
-    command(group, "on", "Crear una tarea por evento", handle, "event", "title")
-    command(group, "emit", "Procesar evento con clave única", handle, "event", "key")
-    command(group, "stop", "Desactivar regla", handle, "id")
-    command(group, "status", "Ver reglas y ejecuciones recientes", handle)
+    command(group, "tick", "Process due rules", handle)
+    command(group, "on", "Create a task on event", handle, "event", "title")
+    command(group, "emit", "Process event with unique key", handle, "event", "key")
+    command(group, "stop", "Disable rule", handle, "id")
+    command(group, "status", "View rules and recent runs", handle)
     command(
         group,
         "csv",
-        "Importar tareas de CSV con columna title y at opcional",
+        "Import tasks from CSV with title column and optional at",
         handle,
         "file",
     )
     command(
         group,
         "webhook",
-        "Enviar objeto JSON con aprobación",
+        "Send JSON object with approval",
         webhook,
         ("provider", {"choices": ["n8n", "activepieces", "api"]}),
         "file",
@@ -194,7 +194,7 @@ def register(group):
     command(
         group,
         "browser",
-        "Extraer contenido de HTML local con Chromium aislado",
+        "Extract content from local HTML with isolated Chromium",
         browser,
         "file",
         "selector",

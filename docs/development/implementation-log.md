@@ -1,35 +1,35 @@
-# Diario de ingeniería
+# Engineering Log
 
-## 2026-12-27 · Descubrimiento
-Repositorio Git sin commits ni remoto. Windows, Python 3.11 a 3.14, Node 24, uv y FFmpeg detectados. Revisados Agent Skills, MCP, LangGraph, OpenAI Agents SDK, uv y Ollama. Dividido el trabajo por paquetes independientes y un contrato argparse. No se publicará ni se abrirán sesiones de terceros.
+## 2026-12-27 · Discovery
+Git repository with no commits or remote. Windows, Python 3.11 to 3.14, Node 24, `uv`, and FFmpeg detected. Reviewed Agent Skills, MCP, LangGraph, OpenAI Agents SDK, `uv`, and Ollama. Split work across independent packages and an `argparse` contract. No public publishing or third-party sessions will be opened.
 
-## 2026-12-27 · Construcción
+## 2026-12-27 · Build
 
-Se eligió una CLI con núcleo Python, catálogo TOML, extensiones argparse y persistencia privada. Se incorporaron por separado el estudio, dominios y ecosistema. Se revisaron las siete investigaciones. El catálogo se validó tras corregir un identificador numérico. Las comprobaciones añadieron aislamiento entre proyectos y cuadernos, validación de paquetes, trazas de error y recuperación de archivos de habilidades tras interrupción.
+Chose a Python-core CLI, TOML catalog, `argparse` extensions, and private persistence. Added studio, domains, and ecosystem separately. Reviewed all seven research notes. Validated the catalog after fixing a numeric identifier. Added project/notebook isolation, package validation, error traces, and skill file recovery after interruption.
 
-## 2026-12-27 · Integración
+## 2026-12-27 · Integration
 
-- Se detectó y corrigió una diferencia de shutil.which en Python 3.11 y Windows. Se volvió a instalar la rueda fuera del árbol.
-- Se validó exportar y revertir configuraciones sin modificar archivos del usuario. Se descargó una única habilidad desde una revisión exacta de GitHub en un almacén desechable.
-- La compilación binaria de llama-cpp-python 0.3.38 falló al inicializar CPU. La compilación local de 0.3.16 con Python 3.12 funcionó. El primer modelo produjo una respuesta cortada. La implementación ahora indica partial cuando se recorta contexto o salida. El lanzador usa el proyecto editable para evitar una rueda antigua de la caché.
-- Se midieron dos modelos pequeños y se conservaron los resultados, incluidos los fallos. Qwen devolvió dos respuestas completas en la prueba de relevo entre especialistas. La copia del modelo queda en la caché del usuario, fuera de Git y de los respaldos.
-- El instalador PowerShell se ejecutó dos veces sobre el mismo almacén, seguido de retirada y selección personalizada. El almacén normal del usuario se inicializó con diez perfiles instalados y tres activos, sin crear proyectos de prueba ni importar datos.
-- La suite final se ejecutó con BRILLIANT_TEST_REMOTION=1, BRILLIANT_CHROME apuntando a Chrome y BRILLIANT_MEDIA_PYTHON a un entorno con MoviePy 2.2.1 y Manim 0.19.0. Resultado de uv run pytest --cov=brilliant -q, 65 pruebas, cobertura del 83 %. Se construyó la rueda y se revisaron dependencias. Consultar PROJECT-STATUS.md para límites y siguientes pasos.
+- Detected and fixed a `shutil.which` difference on Python 3.11 and Windows. Reinstalled the wheel out-of-tree.
+- Validated exporting and rolling back configurations without modifying user files. Downloaded a single skill from an exact GitHub revision in a disposable store.
+- Prebuilt `llama-cpp-python` 0.3.38 failed on CPU init. Local build of 0.3.16 on Python 3.12 worked. The first model produced a truncated response; the implementation now marks `partial` when context or output is cut. The launcher uses the editable project to avoid a stale wheel from cache.
+- Benchmarked two small models and kept all results, including failures. Qwen returned two complete responses in the specialist handoff test. The model copy stays in user cache, outside Git and backups.
+- The PowerShell installer ran twice on the same store, followed by removal and custom selection. The user's regular store was initialized with ten installed profiles and three active, without creating test projects or importing data.
+- Final suite ran with `BRILLIANT_TEST_REMOTION=1`, `BRILLIANT_CHROME` pointing to Chrome, and `BRILLIANT_MEDIA_PYTHON` pointing to an environment with MoviePy 2.2.1 and Manim 0.19.0. `uv run pytest --cov=brilliant -q`: 65 tests, 83% coverage. Built the wheel and audited dependencies. See `PROJECT-STATUS.md` for limits and next steps.
 
 ## 2026-12-27 · 0.2.0
 
-Se añadió la consulta local FTS5 y BM25 de procedimientos integrados, un servidor stdio MCP con dos herramientas de lectura, búsqueda compacta de símbolos y reglas por usuario. Se adoptó MIT para el código propio y las habilidades integradas. Se comprobó el transporte desde otro directorio. Las entradas existentes de otros servidores se preservaron y la segunda instalación fue idempotente. Se guardaron copias privadas de los archivos previos fuera del repositorio. El servidor vive en almacenamiento interno para poder desconectar el SSD. Suite completa de Windows con bridge y motores de vídeo, 74 pruebas aprobadas y 83 % de cobertura. Consultar la guía global para actualización y reversión.
+Added local FTS5 and BM25 lookup of built-in workflows, a stdio MCP server with two read tools, compact symbol lookup, and per-user rules. Adopted MIT for first-party code and built-in skills. Verified transport from another directory. Existing entries for other servers were preserved and the second install was idempotent. Private backups of previous files were saved outside the repository. The server lives on internal storage so the SSD can be disconnected. Full Windows suite with `bridge` and video engines: 74 tests passed and 83% coverage. See the global guide for updating and rollback.
 
 ## 2026-12-27 · 0.3.0
 
-Brilliant recomendó el flujo rag de ai-ml. Se verificaron extracción, índice de 45 × 384, respuesta MCP e inyección por separado. Se corrigió un bloqueo del servidor cargando ONNX antes del lector stdio. Suite completa de Windows con el extra bridge y motores de vídeo, 76 pruebas aprobadas. Se confirmó un resultado MCP real E5 + BM25 desde Codex. Se verificó el cuerpo de la petición de Claude Code contra un receptor local sin completar inferencia remota. Los comandos de los tres hooks pasaron en dos carpetas por cliente. No se infiere activación del IDE a partir de estas reproducciones.
+Brilliant recommended the `rag` workflow from `ai-ml`. Verified extraction, 45 × 384 index, MCP response, and injection separately. Fixed a server hang by loading ONNX before the stdio reader. Full Windows suite with `bridge` extra and video engines: 76 tests passed. Confirmed a real `E5 + BM25` MCP result from Codex. Verified the Claude Code request body against a local receiver without completing remote inference. All three hook commands passed in two folders per client. IDE activation is not inferred from these replays.
 
 ## 2026-12-27 · 0.4.0
 
-Se usó el flujo rag de Brilliant. Se implementó indexación por raíz y se corrigió la canonicalización de rutas cortas de Windows. Se verificaron el aislamiento de carpetas homónimas, los cambios del mismo tamaño y fecha, altas y bajas en segundo plano, exclusiones, documentos Markdown, PDF y DOCX y búsqueda en código. Se ejecutaron 80 pruebas con los motores opcionales habilitados y pasaron todas.
+Used Brilliant's `rag` workflow. Implemented per-root indexing and fixed Windows short-path canonicalization. Verified isolation of same-named folders, edits with identical size and timestamp, background additions and removals, exclusions, Markdown/PDF/DOCX documents, and code search. Ran 80 tests with optional engines enabled; all passed.
 
-La prueba simultánea de las dos copias reveló que la CLI esperaba innecesariamente el bloqueo global. Se separó la ejecución de focus e index y se añadió una prueba de regresión. Las sincronizaciones concurrentes posteriores terminaron correctamente. La suite final alcanzó 81 pruebas aprobadas. En las dos raíces Claude Code incluyó automáticamente referencias de proyecto en una petición de prueba contra un receptor local, sin enviar datos a un proveedor externo.
+Simultaneous testing of both copies revealed the CLI waited unnecessarily on the global lock. Separated `focus` and `index` execution and added a regression test. Subsequent concurrent syncs completed cleanly. The final suite reached 81 passing tests. On both roots, Claude Code automatically included project references in a test request to a local receiver without sending data to an external provider.
 
-## Verificación de clientes · 27 de diciembre de 2026
+## Client Verification · December 27, 2026
 
-Se añadió diagnóstico nativo de confianza de Codex, distinción de eventos reproducidos y reales, selección de carpeta única en Antigravity y preparación inicial de índices pequeños. Pasaron las seis reproducciones de hooks con referencia, habilidad y dos roles, y 17 pruebas de recuperación e índices. Codex detectó el hook en las dos raíces sin errores pero en estado untrusted. Antigravity se encontraba en la pantalla de inicio de sesión. No se ha confirmado la inyección automática en sesiones reales de estos dos clientes.
+Added native Codex trust diagnostics, distinction between replayed and real events, single-folder selection in Antigravity, and initial preparation of small indexes. All six hook replays passed with reference, skill, and two roles, along with 17 retrieval and index tests. Codex detected the hook on both roots with zero errors in `untrusted` state. Antigravity was on the sign-in screen. Automatic injection in live sessions of these two clients has not been confirmed yet.

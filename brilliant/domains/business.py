@@ -104,7 +104,7 @@ def register(group):
     command(
         group,
         "model",
-        "Proyectar rentabilidad en COP",
+        "Project profitability in COP",
         model,
         "price",
         "variable",
@@ -114,7 +114,7 @@ def register(group):
     command(
         group,
         "plan",
-        "Editar una sección del plan",
+        "Edit a plan section",
         handle,
         ("section", {"choices": SECTIONS}),
         "text",
@@ -122,7 +122,7 @@ def register(group):
     command(
         group,
         "evidence",
-        "Registrar evidencia atribuida de mercado",
+        "Record attributed market evidence",
         handle,
         "source",
         "observation",
@@ -131,12 +131,12 @@ def register(group):
     command(
         group,
         "deal",
-        "Crear o actualizar una oportunidad comercial en COP",
+        "Create or update a sales opportunity in COP",
         handle,
         "name",
         ("stage", {"choices": STAGES}),
         "amount",
     )
     command(
-        group, "review", "Revisar plan, demanda y oportunidades comerciales", handle
+        group, "review", "Review plan, demand, and sales opportunities", handle
     )

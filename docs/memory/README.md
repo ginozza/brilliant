@@ -1,10 +1,10 @@
-# Memoria
+# Memory
 
 ```sh
-brilliant memory add "Usar unidades SI" --scope project:taller --source "Acuerdo del equipo"
-brilliant memory search unidades --scope project:taller
-brilliant memory edit ID "Usar unidades SI en tablas" --version 1 --source "Revisión" --scope project:taller
-brilliant --approve memory delete ID --scope project:taller
+brilliant memory add "Use SI units" --scope project:workshop --source "Team agreement"
+brilliant memory search units --scope project:workshop
+brilliant memory edit ID "Use SI units in tables" --version 1 --source "Review" --scope project:workshop
+brilliant --approve memory delete ID --scope project:workshop
 ```
 
-Sustituye ID y versión con los campos de la consulta. Se rechazan versiones obsoletas. El ámbito predeterminado es global. También existen professional, external, profile:ID y project:ID. Solo las cinco notas del proyecto con mayor coincidencia léxica entran automáticamente al flujo, hasta 600 caracteres por texto. Los demás ámbitos se consultan expresamente. Las notas no se deducen de conversaciones. Las copias e informes anteriores pueden conservar texto ya eliminado. La detección de secretos es heurística. Nunca introduzcas claves, números de cuenta, tarjetas ni movimientos privados.
+Replace `ID` and `version` with the fields from `memory list` or `search`. Stale versions are rejected. The default scope is `global`. `professional`, `external`, `profile:ID`, and `project:ID` are also supported. Only the top five project notes by lexical match enter the workflow automatically, up to 600 characters per note. Other scopes are queried explicitly. Notes are never inferred from conversations. Backups and earlier reports may retain previously deleted text. Secret detection is heuristic: never enter keys, account numbers, cards, or private transactions.

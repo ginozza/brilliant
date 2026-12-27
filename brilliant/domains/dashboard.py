@@ -48,22 +48,22 @@ def save_report(path: Path, data: dict) -> None:
         f"""<!doctype html><html lang="es-CO"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title>
-<style>{STYLE}</style></head><body><header><b>BRILLIANT</b><span>FINANZAS PERSONALES · COP</span></header>
-<main><h1>{title}</h1><p>{record["transactions"]} movimientos registrados · Pesos colombianos</p>"""
+<style>{STYLE}</style></head><body><header><b>BRILLIANT</b><span>PERSONAL FINANCE · COP</span></header>
+<main><h1>{title}</h1><p>{record["transactions"]} recorded transactions · Colombian pesos</p>"""
     ]
     if not record["transactions"]:
-        parts.append("<p>Sin movimientos importados para este mes.</p>")
-    parts.append("<section aria-label='Flujo registrado'>")
+        parts.append("<p>No transactions imported for this month.</p>")
+    parts.append("<section aria-label='Recorded cash flow'>")
     for label, key in (
-        ("Ingresos", "income"),
-        ("Gastos", "expenses"),
-        ("Flujo neto", "cash_flow"),
+        ("Income", "income"),
+        ("Expenses", "expenses"),
+        ("Net flow", "cash_flow"),
     ):
         parts.append(f"<article>{label}<strong>{fmt(record[key])}</strong></article>")
     parts.append("</section>")
     if record["categories"]:
-        parts.append("""<h2>Presupuesto mensual</h2><div><table aria-label="Presupuesto mensual"><thead>
-<tr><th>Categoría</th><th>Ingresos</th><th>Gastos</th><th>Tope</th><th>Disponible</th></tr></thead><tbody>""")
+        parts.append("""<h2>Monthly budget</h2><div><table aria-label="Monthly budget"><thead>
+<tr><th>Category</th><th>Income</th><th>Expenses</th><th>Limit</th><th>Available</th></tr></thead><tbody>""")
         for name, row in sorted(
             record["categories"].items(),
             key=lambda item: Decimal(item[1]["expenses"]),
@@ -74,7 +74,7 @@ def save_report(path: Path, data: dict) -> None:
             bar = ""
             if limit > 0:
                 pct = min(100, spent * 100 / limit)
-                bar = f'<progress aria-label="Uso del presupuesto" max="100" value="{pct}"></progress>'
+                bar = f'<progress aria-label="Budget usage" max="100" value="{pct}"></progress>'
             over = ' class="over"' if row["budget"] and spent > limit else ""
             parts.append(f"""<tr><th scope="row">{escape(name)}</th><td>{fmt(row["income"])}</td>
 <td>{fmt(row["expenses"])}</td><td>{fmt(row["budget"])}{bar}</td><td{over}>{fmt(row["available"])}</td></tr>""")

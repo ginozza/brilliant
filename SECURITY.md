@@ -1,5 +1,5 @@
-# Seguridad de Brilliant
+# Brilliant Security
 
-Comunica en privado al propietario la versión, plataforma y pasos mínimos con datos sintéticos. Evita adjuntar copias, historiales o credenciales a incidencias públicas.
+Report the version, platform, and minimal reproduction steps using synthetic data privately to the maintainer. Avoid attaching backups, histories, or credentials to public issues.
 
-El modelo de confianza cubre una cuenta local y una carpeta privada controlada por esa cuenta. No uses un directorio compartido ni concedas permisos de administrador. Consulta [límites y recuperación](docs/security/README.md).
+The trust model covers a single local account and a private directory controlled by that account. Do not use a shared directory or grant administrator privileges. See [limits and recovery](docs/security/README.md).

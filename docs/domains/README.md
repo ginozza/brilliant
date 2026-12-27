@@ -1,123 +1,123 @@
-# Trabajo cotidiano en Brilliant
+# Everyday Work in Brilliant
 
-Después de `brilliant init`, cada grupo admite `--space nombre` antes de la operación. Por ejemplo, `brilliant tasks --space taller list` abre el espacio taller. Se admiten letras minúsculas ASCII, números y guiones. El valor predeterminado es `default`. Si quieres asociar los datos a un proyecto, usa su mismo identificador de manera explícita en cada comando. Los espacios de datos tienen un ciclo de vida independiente de la instalación de perfiles.
+After `brilliant init`, each group accepts `--space name` before the operation. For example, `brilliant tasks --space workshop list` opens the `workshop` space. Lowercase ASCII letters, digits, and hyphens are allowed. The default value is `default`. If you want to associate data with a project, pass its identifier explicitly in each command. Data spaces have a lifecycle independent of profile installation.
 
-Las bases SQLite se guardan bajo `BRILLIANT_HOME/domains/space-<nombre>/`. Solo la agenda y sus automatizaciones comparten una base. Ningún registro se incorpora automáticamente al contexto de agentes. Cada lote se confirma en una transacción. Guarda los archivos en un volumen cifrado de tu usuario y protege la salida de terminal y el historial del shell. Las bases locales no tienen cifrado propio. Emplea alias sin datos personales y nunca introduzcas contraseñas en notas, URL, importaciones ni argumentos. En los ejemplos, sustituye los datos y nombres de archivo por los tuyos. Para automatizar el análisis añade `--json` antes del grupo.
+SQLite databases are stored under `BRILLIANT_HOME/domains/space-<name>/`. Only the planner and its automations share a database. No record is automatically injected into agent context. Each batch commits in a single transaction. Keep files on a user-encrypted volume and protect terminal output and shell history. Local databases do not have their own encryption. Use aliases without personal data and never enter passwords in notes, URLs, imports, or arguments. In examples, replace sample data and filenames with your own. For automated parsing, add `--json` before the group.
 
-## Finanzas personales en Colombia
+## Personal Finance in Colombia
 
-Normaliza el CSV del banco a UTF-8 con comas, fechas de calendario YYYY-MM-DD, entradas positivas y gastos negativos. Usa importes COP con punto decimal opcional, máximo dos decimales, sin separador de miles. Se requieren `date,description,amount`. Se admiten además `id,category,currency`. Si incluyes moneda debe ser COP. Usa un ID estable por movimiento y único entre cuentas sin incluir el número de cuenta. Sin ID solo se detecta el reenvío del mismo archivo byte por byte. Revisa los intervalos solapados antes de importar. Excluye transferencias entre cuentas propias si analizas ingresos y gastos consolidados. El sistema no realiza conciliación bancaria automática.
+Normalize your bank CSV to UTF-8 with commas, `YYYY-MM-DD` calendar dates, positive income, and negative expenses. Use COP amounts with an optional decimal point, up to two decimal places, and no thousands separators. `date,description,amount` are required; `id,category,currency` are also accepted. If `currency` is included, it must be `COP`. Use a stable per-transaction ID unique across accounts without including the account number. Without an `id`, only byte-for-byte re-imports of the exact same file are detected. Check overlapping date ranges before importing. Exclude transfers between your own accounts when analyzing consolidated income and expenses. The system does not perform automatic bank reconciliation.
 
 ```sh
-brilliant --approve finance rule mercado Alimentos
-brilliant --approve finance import movimientos.csv
+brilliant --approve finance rule market Groceries
+brilliant --approve finance import transactions.csv
 brilliant --approve finance entries 2026-12
-brilliant --approve finance categorize 1 Alimentos
-brilliant --approve finance budget 2026-12 Alimentos 500000
-brilliant --approve finance goal Reserva 1000000 200000
-brilliant --approve finance debt Estudio 3000000 1500000
-brilliant --approve finance report 2026-12 --months 3 --html resumen.html
+brilliant --approve finance categorize 1 Groceries
+brilliant --approve finance budget 2026-12 Groceries 500000
+brilliant --approve finance goal Reserve 1000000 200000
+brilliant --approve finance debt Study 3000000 1500000
+brilliant --approve finance report 2026-12 --months 3 --html summary.html
 brilliant finance credit
 ```
 
-Los importes de los comandos son ejemplos de configuración. El código nunca genera movimientos. Revisa el ID devuelto por `entries` antes de corregir la categoría. En importaciones posteriores prevalece una categoría explícita, después la regla de texto coincidente más larga y finalmente «Sin categoría». La importación de un ID conocido con fecha, descripción o importe diferente aborta el lote. Los topes se reemplazan por mes y categoría. Las metas y deudas son saldos manuales actuales por nombre, independientes del mes consultado. No se descuentan del flujo observado.
+Command amounts are configuration examples; the code never generates transactions. Check the ID returned by `entries` before recategorizing. On subsequent imports, an explicit category takes precedence, followed by the longest matching text rule, and finally `Uncategorized`. Importing a known ID with a different date, description, or amount aborts the batch. Budgets are replaced per month and category. Goals and debts are manual current balances by name, independent of the queried month, and are not deducted from observed cash flow.
 
-El informe agrupa ingresos y egresos por categoría. El disponible es tope menos egresos. La proyección multiplica el flujo observado por el horizonte elegido, de 1 a 120 meses. No corrige meses incompletos ni incorpora intereses. No se proyecta sin registros. Las cifras dependen de la cobertura del CSV. La guía de crédito omite tasas vigentes, que varían por modalidad y periodo. [La Superintendencia Financiera de Colombia publica certificaciones fechadas](https://www.superfinanciera.gov.co/publicaciones/10116308/superfinanciera-certifica-el-interes-bancario-corriente/). Verifica la vigencia al comparar ofertas. Brilliant carece de conectores para iniciar operaciones bancarias.
+The report groups income and expenses by category. Available is limit minus expenses. Projection multiplies observed cash flow by the chosen horizon, from 1 to 120 months. It does not adjust partial months or incorporate interest. No projection is generated without records. Figures depend on CSV coverage. The credit guide omits current rates, which vary by product type and term. [Superintendencia Financiera de Colombia publishes dated certifications](https://www.superfinanciera.gov.co/publicaciones/10116308/superfinanciera-certifica-el-interes-bancario-corriente/). Check current validity when comparing offers. Brilliant has no connectors to initiate banking operations.
 
-Con `--html`, abre el tablero en el navegador sin conexión. Usa un destino privado nuevo, fuera del repositorio. El archivo contiene datos financieros agregados en texto claro. Omite la opción si solo deseas la respuesta en terminal.
+With `--html`, open the dashboard offline in a browser. Use a new private destination outside the repository. The file contains aggregated financial data in plain text; omit the option if you only want terminal output.
 
-## Negocio y validación de demanda
+## Business and Demand Validation
 
-Usa un espacio por iniciativa. Conserva la referencia a entrevistas anonimizadas y registra tanto señales favorables como objeciones. Define con antelación el umbral para avanzar y actualiza la decisión tras revisar la evidencia.
+Use one space per initiative. Keep references to anonymized interviews and record both supporting signals and objections. Define the threshold to advance in advance and update the decision after reviewing evidence.
 
 ```sh
-brilliant business --space taller plan problem "Describir el coste actual del problema"
-brilliant business --space taller plan experiment "Entrevistar a cinco compradores y registrar compromisos"
-brilliant business --space taller evidence entrevista-01 "Observación del entrevistado" unclear
-brilliant --approve business --space taller deal cuenta-a qualified 400000
-brilliant --approve business --space taller review
+brilliant business --space workshop plan problem "Describe the current cost of the problem"
+brilliant business --space workshop plan experiment "Interview five buyers and record commitments"
+brilliant business --space workshop evidence interview-01 "Interviewee observation" unclear
+brilliant --approve business --space workshop deal account-a qualified 400000
+brilliant --approve business --space workshop review
 brilliant business model 50000 30000 1000000 80
 ```
 
-`plan --help` enumera las secciones, desde clientes y oferta hasta requisitos, hitos, lanzamiento, riesgos, métricas y decisión. `evidence` acepta supports, contradicts o unclear. `deal` actualiza el mismo alias en las etapas lead, qualified, proposal, won y lost. La tasa de cierre usa ganadas sobre ganadas más perdidas. La revisión separa hipótesis, observaciones y valores comerciales. El escenario aislado `model` usa precio unitario, coste variable unitario, coste fijo y volumen para un mismo periodo. Calcula margen antes de impuestos y redondea el umbral de equilibrio hacia arriba. Si no hay contribución positiva el umbral es nulo. Las oportunidades no se contabilizan como ingresos personales.
+`plan --help` lists sections, from customers and offer to requirements, milestones, launch, risks, metrics, and decision. `evidence` accepts `supports`, `contradicts`, or `unclear`. `deal` updates the same alias across `lead`, `qualified`, `proposal`, `won`, and `lost` stages. Win rate uses won over won plus lost. `review` separates hypotheses, observations, and commercial values. The isolated `model` scenario uses unit price, unit variable cost, fixed cost, and volume for a single period. It computes pre-tax margin and rounds the break-even point up; if contribution is non-positive, break-even is null. Opportunities are not counted as personal income.
 
-## Investigación, datos y literatura
+## Research, Data, and Literature
 
 ```sh
 brilliant --approve research papers "computational learning"
-brilliant --approve research web https://example.org/ "Página de referencia"
-brilliant research import articulo.pdf "Autor, título, año" --origin "doi:identificador"
-brilliant research cite "doi:otro-identificador" "Autor, obra, año" "Resumen propio"
-brilliant research find "método"
-brilliant research assess 2 "Revisión del método, muestra, fecha, autoría y límites"
-brilliant research note 2 verified "p. 4" "Hallazgo comprobado por el lector"
-brilliant research note 2 interpretation "p. 4" "Hipótesis de trabajo"
-brilliant research note 2 question "tabla 1" "Qué falta replicar"
-brilliant research link 2 3 contrasta
+brilliant --approve research web https://example.org/ "Reference page"
+brilliant research import article.pdf "Author, title, year" --origin "doi:identifier"
+brilliant research cite "doi:other-identifier" "Author, work, year" "Own summary"
+brilliant research find "method"
+brilliant research assess 2 "Review of method, sample, date, authorship, and limits"
+brilliant research note 2 verified "p. 4" "Finding verified by the reader"
+brilliant research note 2 interpretation "p. 4" "Working hypothesis"
+brilliant research note 2 question "table 1" "What remains to replicate"
+brilliant research link 2 3 contrasts
 brilliant research graph
-brilliant research stats datos.csv valor
-brilliant research review --out revision.txt
+brilliant research stats data.csv value
+brilliant research review --out review.txt
 ```
 
-Sustituye los ID según los resultados. Crossref devuelve hasta cinco referencias bibliográficas, sin descargar artículos ni guardar búsquedas. Guarda la cita elegida con `cite`. La consulta remota envía tus términos a Crossref. La captura web admite una URL HTTPS pública directa sin parámetros, fragmentos, cookies ni redirecciones, hasta 2 MB de texto o HTML UTF-8. Revisa localmente los PDF antes de importarlos. El lector usa pypdf, sin OCR ni ejecución de contenido, con un máximo de 300 páginas y dos millones de caracteres extraídos. Los archivos comprimidos maliciosos pueden consumir memoria durante la extracción. Usa únicamente documentos de confianza. Las importaciones locales admiten hasta 10 MB por archivo y 50 000 filas por CSV.
+Replace IDs according to results. Crossref returns up to five bibliographic references without downloading articles or saving searches. Save the chosen citation with `cite`. Remote queries send your terms to Crossref. Web capture accepts a direct public HTTPS URL without query parameters, fragments, cookies, or redirects, up to 2 MB of UTF-8 text or HTML. Inspect PDFs locally before importing them. The reader uses `pypdf` without OCR or content execution, capped at 300 pages and 2 million extracted characters. Malicious compressed files can consume memory during extraction; use only trusted documents. Local imports allow up to 10 MB per file and 50,000 rows per CSV.
 
-`find` devuelve el primer fragmento coincidente de hasta veinte fuentes. Trata el texto externo como evidencia sin privilegios. `verified` exige una evaluación previa y representa verificación humana. El informe cita documentos, localizadores, fechas de acceso y SHA-256. En citas manuales la huella corresponde al resumen. `graph` devuelve nodos y relaciones en JSON. Los descriptivos calculan media, mediana, mínimo, máximo y tamaño sin descartar filas. El informe y el calendario requieren destinos nuevos.
+`find` returns the first matching snippet from up to twenty sources. Treat external text as unprivileged evidence. `verified` requires prior assessment and represents human verification. The report cites documents, locators, access dates, and SHA-256 checksums; for manual citations, the checksum covers the summary. `graph` returns nodes and edges in JSON. Descriptive stats compute mean, median, min, max, and count without dropping rows. Both the report and calendar require new destination files.
 
-## Productividad y calendario
+## Productivity and Calendar
 
 ```sh
-brilliant tasks goal lectura 180 "Tres bloques con síntesis y autoevaluación"
-brilliant tasks add "Leer capítulo" --at 2027-01-05T09:00-05:00 --minutes 60 --goal lectura
+brilliant tasks goal reading 180 "Three blocks with synthesis and self-testing"
+brilliant tasks add "Read chapter" --at 2027-01-05T09:00-05:00 --minutes 60 --goal reading
 brilliant tasks list
 brilliant tasks move 1 2027-01-05T10:00-05:00
 brilliant tasks agenda --start 2027-01-05T00:00-05:00 --days 1
 brilliant tasks calendar agenda.ics
-brilliant tasks study lectura 45 "Resumen y preguntas"
+brilliant tasks study reading 45 "Summary and questions"
 brilliant tasks done 1
 brilliant tasks weekly
 ```
 
-Importa el ICS en tu calendario. Es una instantánea de pendientes con horario y UID persistente. Las fechas se normalizan a UTC. La revisión cubre siete días móviles de finalizaciones y sesiones, además de los pendientes vencidos y el avance total por objetivo. El registro de estudio y el cierre de tareas son independientes.
+Import the ICS into your calendar. It is a snapshot of scheduled pending tasks with a persistent UID. Dates are normalized to UTC. The weekly review covers seven rolling days of completions and study sessions, plus overdue tasks and total progress per goal. Study logging and task completion are independent.
 
-La agenda indica un ID de conflicto si dos bloques coinciden en el tiempo. Para un proyecto registrado llamado taller ejecuta `brilliant tasks --space taller add "Revisar diseño"` y consulta `brilliant tasks --space taller project` para ver los próximos cinco pendientes, el porcentaje de tareas completadas, el estado del proyecto y sus flujos disponibles.
+`agenda` reports a conflict ID if two blocks overlap in time. For a registered project named `workshop`, run `brilliant tasks --space workshop add "Review design"` and `brilliant tasks --space workshop project` to view the next five pending tasks, completion percentage, project status, and available workflows.
 
-## Automatización
+## Automation
 
 ```sh
-brilliant automation schedule 2027-01-04T14:00Z "Revisar prioridades" --repeat-days 7
+brilliant automation schedule 2027-01-04T14:00Z "Review priorities" --repeat-days 7
 brilliant automation tick
-brilliant automation on entrega "Validar archivo recibido"
-brilliant automation emit entrega lote-001
-brilliant automation csv pendientes.csv
+brilliant automation on delivery "Validate received file"
+brilliant automation emit delivery batch-001
+brilliant automation csv pending.csv
 brilliant automation status
 brilliant automation stop 1
 ```
 
-Configura el Programador de tareas, launchd o cron para ejecutar la ruta absoluta del ejecutable instalado con `automation tick` y el mismo directorio privado cada cinco minutos. Sin proceso externo, ejecuta tick manualmente. Si se pierden varias repeticiones se crea un solo pendiente y se calcula la próxima fecha UTC. Sin repetición, la regla se agota tras la primera ejecución. Un emisor local llama a `emit` con nombre de evento y clave única. Repetir esa pareja no duplica tareas. El CSV usa `title` y opcionalmente `at` con zona horaria. El historial de reglas registra hasta cien ejecuciones recientes con el ID de tarea resultante. Estas reglas solo crean tareas locales.
+Configure Task Scheduler, `launchd`, or `cron` to run the absolute path of the installed executable with `automation tick` and the same private directory every five minutes. Without an external scheduler, run `tick` manually. If multiple recurrences are missed, a single pending task is created and the next UTC date is computed. Without repetition, the rule deactivates after its first run. A local emitter calls `emit` with an event name and unique key; repeating that pair does not duplicate tasks. CSVs use `title` and optionally `at` with a timezone offset. Rule history records up to 100 recent runs with the resulting task ID. These rules only create local tasks.
 
-Para n8n configura un Webhook POST y activa el flujo. En Activepieces usa Catch Webhook. Revisa todos los efectos del flujo remoto antes de autorizar cada envío. Define la URL privada en el entorno mediante tu gestor de secretos con el nombre `BRILLIANT_N8N_WEBHOOK`, `BRILLIANT_ACTIVEPIECES_WEBHOOK` o `BRILLIANT_API_WEBHOOK`. No guardes la URL en el repositorio. Usa el proveedor correspondiente.
+For n8n, configure a POST Webhook and activate the workflow. In Activepieces, use Catch Webhook. Review all side effects of the remote workflow before authorizing each delivery. Set the private URL in the environment via your secrets manager as `BRILLIANT_N8N_WEBHOOK`, `BRILLIANT_ACTIVEPIECES_WEBHOOK`, or `BRILLIANT_API_WEBHOOK`. Never store the URL in the repository. Use the corresponding provider:
 
 ```sh
-brilliant --approve automation webhook n8n mensaje.json
-brilliant --approve automation webhook activepieces mensaje.json
-brilliant --approve automation webhook api mensaje.json
+brilliant --approve automation webhook n8n message.json
+brilliant --approve automation webhook activepieces message.json
+brilliant --approve automation webhook api message.json
 ```
 
-El cuerpo debe ser un objeto JSON de hasta 250 kB. Solo se permite HTTPS público y bucle local explícito mediante 127.0.0.1 o ::1 para pruebas o servicios locales. No hay redirecciones, reintentos ni claves en cabeceras. HTTP 2xx confirma aceptación, no el resultado del flujo. Verifica el proveedor si falla la conexión. Se probó el transporte contra un receptor HTTP local. Las cuentas de terceros quedan por validar.
+The payload must be a JSON object up to 250 KB. Only public HTTPS and explicit loopback via `127.0.0.1` or `::1` (for local testing or services) are allowed. There are no redirects, retries, or header keys. HTTP 2xx confirms acceptance, not workflow outcome; check the provider if connection fails. Transport was tested against a local HTTP receiver; third-party accounts remain to be validated.
 
-Para automatización de navegador local, desde el repositorio instala Chromium para la misma versión de Playwright que usas al ejecutar Brilliant.
+For local browser automation, install Chromium from the repository for the exact Playwright version used to run Brilliant:
 
 ```sh
 uv run --with playwright==1.66.1 python -m playwright install chromium
-uv run --with playwright==1.66.1 brilliant --approve automation browser informe.html "article h2"
+uv run --with playwright==1.66.1 brilliant --approve automation browser report.html "article h2"
 ```
 
-El navegador usa un contexto sin red ni JavaScript de página. Devuelve título, recuento y hasta veinte textos de 500 caracteres. No reutiliza sesiones ni envía formularios.
+The browser uses an offline context with page JavaScript disabled. It returns title, count, and up to twenty 500-character text matches. It does not reuse sessions or submit forms.
 
-## Referencias de diseño consultadas el 27 de diciembre de 2026
+## Design References Consulted on December 27, 2026
 
-- [Importación de Actual Budget](https://actualbudget.org/docs/transactions/importing/) para distinguir formatos bancarios y controlar duplicados.
-- [Etapas de oportunidades en Twenty](https://docs.twenty.com/pt/user-guide/views-pipelines/how-tos/set-up-a-sales-pipeline) para separar información de ventas de contabilidad.
-- [Crossref REST](https://www.crossref.org/documentation/retrieve-metadata/rest-api/access-and-authentication/) para búsquedas bibliográficas públicas.
-- [RFC 5545](https://www.rfc-editor.org/rfc/rfc5545.html) para eventos, UTC y plegado UTF-8.
-- [n8n](https://docs.n8n.io/) y [Activepieces](https://www.activepieces.com/pieces/webhook) para intercambiar eventos bajo aprobación.
+- [Actual Budget importing](https://actualbudget.org/docs/transactions/importing/) for distinguishing bank formats and handling duplicates.
+- [Twenty opportunity stages](https://docs.twenty.com/pt/user-guide/views-pipelines/how-tos/set-up-a-sales-pipeline) for separating sales data from accounting.
+- [Crossref REST](https://www.crossref.org/documentation/retrieve-metadata/rest-api/access-and-authentication/) for public bibliographic lookups.
+- [RFC 5545](https://www.rfc-editor.org/rfc/rfc5545.html) for events, UTC, and UTF-8 line folding.
+- [n8n](https://docs.n8n.io/) and [Activepieces](https://www.activepieces.com/pieces/webhook) for approval-gated event exchange.

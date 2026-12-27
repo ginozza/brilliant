@@ -1,11 +1,11 @@
-# Licencias y controles de confianza
+# Licenses and Trust Controls
 
-Consulta de fuentes primarias del 27 de diciembre de 2026. Las recomendaciones son de Brilliant.
+Primary sources consulted on December 27, 2026. Recommendations are by Brilliant.
 
-El inventario es orientativo. Antes de redistribuir, vincular cada versión y archivo con su licencia efectiva, dependencias, avisos y condiciones de uso. Separar código, pesos, datos, servicios y activos. Conservar el texto de atribución requerido. No se concede licencia sobre material externo por mencionarlo aquí.
+This inventory is a guide. Before redistributing, match each version and file to its effective license, dependencies, notices, and terms of use. Separate code, weights, data, services, and assets. Preserve required attribution text. Mentioning external material here grants no license over it.
 
-- [FFmpeg](https://ffmpeg.org/legal.html) puede cambiar de régimen según compilación y bibliotecas enlazadas. Registrar el resultado de ffmpeg -version y revisar códecs antes de distribuir.
-- [Remotion](https://github.com/remotion-dev/remotion) publica condiciones propias. Verificar el uso previsto y el tamaño de la organización. [n8n](https://github.com/n8n-io/n8n) tiene términos específicos que requieren revisión antes de ofrecer un servicio.
-- [Blender](https://www.blender.org/about/), [Penpot](https://github.com/penpot/penpot) y [ERPNext](https://github.com/frappe/erpnext) tienen regímenes distintos. Mantener integraciones mediante interfaces documentadas y excluir binarios de la distribución.
-- [MCP](https://modelcontextprotocol.io/specification/latest) permite que otros procesos o servicios aporten herramientas. Inspeccionar destino, alcance, datos de entrada y efectos. Desactivar servidores innecesarios. Ni un manifiesto ni una firma garantizan que su comportamiento sea adecuado.
-- Tratar scripts, hooks, Markdown, notebooks, nodos de ComfyUI y árboles Git como material no confiable. Revisar diferencias y ejecutar solo código autorizado en un entorno aislado. Leer los permisos efectivos del cliente [Claude](https://code.claude.com/docs/en/skills) al permitir una extensión.
+- [FFmpeg](https://ffmpeg.org/legal.html) licensing can change depending on build flags and linked libraries. Record `ffmpeg -version` output and check codecs before distributing.
+- [Remotion](https://github.com/remotion-dev/remotion) publishes its own terms; verify intended use and organization size. [n8n](https://github.com/n8n-io/n8n) has specific terms requiring review before offering a service.
+- [Blender](https://www.blender.org/about/), [Penpot](https://github.com/penpot/penpot), and [ERPNext](https://github.com/frappe/erpnext) have distinct licensing regimes. Keep integrations behind documented interfaces and exclude their binaries from distribution.
+- [MCP](https://modelcontextprotocol.io/specification/latest) lets other processes or services expose tools. Inspect destination, scope, input data, and side effects; disable unneeded servers. Neither a manifest nor a signature guarantees safe behavior.
+- Treat scripts, hooks, Markdown, notebooks, ComfyUI nodes, and Git trees as untrusted material. Review diffs and run only authorized code in an isolated environment. Check effective client permissions in [Claude](https://code.claude.com/docs/en/skills) before enabling an extension.

@@ -33,7 +33,7 @@ def test_routes(ready, query, key):
 
 
 def test_rejects_unknown(ready):
-    assert "Sin coincidencias" in recall(ready, 'xxxyyyzzz OR "DO_NOT_DISCLOSE"')
+    assert "No matches" in recall(ready, 'xxxyyyzzz OR "DO_NOT_DISCLOSE"')
     with pytest.raises(ValueError):
         detail(ready, "../../state.json")
     assert "engineering" in detail(ready, "engineering")

@@ -45,7 +45,7 @@ def safe(root: Path, name: str) -> Path:
         or any(p in {"", ".", ".."} or ":" in p for p in name.split("/"))
         or "\\" in name
     ):
-        raise ValueError(f"Ruta inválida {name}")
+        raise ValueError(f"Invalid path {name}")
     target = root
     for part in name.split("/"):
         target = target / part
@@ -54,9 +54,9 @@ def safe(root: Path, name: str) -> Path:
             and getattr(target.stat(follow_symlinks=False), "st_file_attributes", 0)
             & stat.FILE_ATTRIBUTE_REPARSE_POINT
         ):
-            raise ValueError(f"Enlace rechazado {target}")
+            raise ValueError(f"Rejected symlink {target}")
     if not target.resolve().is_relative_to(root.resolve()):
-        raise ValueError("Ruta fuera de destino")
+        raise ValueError("Path outside destination")
     return target
 
 
@@ -77,7 +77,7 @@ def native(name: str, hook: bool, mcp: bool) -> dict[str, str]:
     output = {}
     if hook:
         if name != "claude":
-            raise ValueError("Hook disponible solo para Claude")
+            raise ValueError("Hook available for Claude only")
         output[HOOK] = json.dumps(
             {
                 "permissions": {"deny": ["Bash", "Write", "Edit", "WebFetch"]},
@@ -99,7 +99,7 @@ def native(name: str, hook: bool, mcp: bool) -> dict[str, str]:
     if mcp:
         path = providers[name].mcp
         if not path:
-            raise ValueError("MCP de proyecto no disponible")
+            raise ValueError("Project MCP not available")
         if name == "codex":
             output[path] = (
                 f'sandbox_mode = "read-only"\napproval_policy = "on-request"\n[mcp_servers.openai_docs]\nurl = "{MCP}"\n'
@@ -129,11 +129,11 @@ def build(a: argparse.Namespace) -> dict[str, str]:
     files[provider.instructions] = instructions(a.home) + "\n\n" + policy + "\n"
     for name in a.skill:
         if len(name) > 64 or not re.fullmatch("[a-z0-9]+(-[a-z0-9]+)*", name):
-            raise ValueError("Nombre de skill inválido")
+            raise ValueError("Invalid skill name")
         base = safe(a.home, f"skills/{name}")
         source = safe(base, "SKILL.md")
         if not source.is_file():
-            raise ValueError(f"Skill no instalada {name}")
+            raise ValueError(f"Skill not installed {name}")
         verify(a.home, name)
         for p in base.rglob("*"):
             rel = p.relative_to(base).as_posix()
@@ -147,16 +147,16 @@ def build(a: argparse.Namespace) -> dict[str, str]:
                 or p.stat().st_size > 256000
             ):
                 raise ValueError(
-                    f"Solo se exportan recursos de texto revisables hasta 256 KB. Revisa {rel}"
+                    f"Only reviewable text resources up to 256 KB can be exported. Check {rel}"
                 )
             body = p.read_text(encoding="utf-8")
             if re.search(
                 r"(?im)^\s*(allowed-tools|hooks|context|agent)\s*:|!\s*\x60", body
             ):
-                raise ValueError(f"Directiva activa en {rel}")
+                raise ValueError(f"Active directive in {rel}")
             files[f"{provider.skills}/{name}/{rel}"] = body
             if len(files) > 100 or sum(map(len, files.values())) > 1000000:
-                raise ValueError("Exportación demasiado grande")
+                raise ValueError("Export too large")
     return files
 
 
@@ -170,9 +170,9 @@ def validate_paths(files: dict[str, str], provider: Provider) -> None:
             re.escape(provider.skills) + r"/[a-z0-9-]+/.+\.(md|txt|csv|json|yaml|yml)",
             key,
         ):
-            raise ValueError(f"Entrada de historial inválida {key}")
+            raise ValueError(f"Invalid history entry {key}")
         if not isinstance(body, str):
-            raise TypeError("Datos de historial inválidos")
+            raise TypeError("Invalid history data")
 
 
 def adapters(a: argparse.Namespace) -> object:
@@ -185,7 +185,7 @@ def adapters(a: argparse.Namespace) -> object:
         }
     root = a.directory.resolve(strict=True)
     if not root.is_dir() or root == a.home.resolve():
-        raise ValueError("Selecciona un directorio de proyecto independiente")
+        raise ValueError("Select an independent project directory")
     identity = hashlib.sha256(str(root).encode()).hexdigest()
     state = safe(a.home, f"adapters/{identity}-{a.provider}.json")
     state.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -194,7 +194,7 @@ def adapters(a: argparse.Namespace) -> object:
         old = history[-1] if history else {}
         if a.action == "rollback":
             if not history:
-                raise ValueError("Sin sincronización previa")
+                raise ValueError("No previous sync")
             new = history[-2] if len(history) > 1 else {}
         else:
             new = build(a)

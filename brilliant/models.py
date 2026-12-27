@@ -25,7 +25,7 @@ def cached() -> Path:
     if path.exists():
         check(
             path.is_file() and not path.is_symlink() and digest(path) == SHA256,
-            "Pesos locales modificados. Conserva el archivo aparte antes de reinstalar.",
+            "Local weights modified. Back up the file elsewhere before reinstalling.",
         )
     return path
 
@@ -44,9 +44,9 @@ def manage(a) -> dict:
                         download.open("xb") as out,
                     ):
                         while chunk := response.read(1024**2):
-                            check(out.tell() + len(chunk) <= SIZE, "Tamaño inesperado")
+                            check(out.tell() + len(chunk) <= SIZE, "Unexpected size")
                             out.write(chunk)
-                    check(digest(download) == SHA256, "Descarga incompleta o alterada")
+                    check(digest(download) == SHA256, "Incomplete or corrupted download")
                     os.replace(download, path)
     return {
         "file": str(path),

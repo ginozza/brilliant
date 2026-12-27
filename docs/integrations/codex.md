@@ -1,58 +1,58 @@
-# Activar Brilliant en Codex para Windows
+# Enabling Brilliant in Codex for Windows
 
-Si ya ves **[x]** y **Trust Trusted** en el hook de Brilliant, déjalo marcado y pasa a la comprobación. La configuración de usuario se aplica a los proyectos que abras con ese perfil de Codex.
+If you already see **[x]** and **Trust Trusted** on the Brilliant hook, leave it checked and skip to verification. User configuration applies to projects you open with that Codex profile.
 
-## Aprobar el hook
+## Approving the Hook
 
-1. Si aún no instalaste Brilliant, completa la [instalación global](global.md#instalar-o-actualizar) y la [preparación del modelo semántico](semantic.md).
-2. En PowerShell ejecuta `codex`. Dentro de Codex escribe `/hooks`. En la aplicación de escritorio también puedes abrir **Settings → Hooks**.
-3. Abre **UserPromptSubmit**. La entrada puede llamarse **Unnamed hook**. Antes de confiar en ella, revisa estos campos.
+1. If you have not installed Brilliant yet, complete the [global installation](global.md#install-or-update) and [semantic model setup](semantic.md).
+2. In PowerShell, run `codex`. Inside Codex, type `/hooks`. In the desktop app, you can also open **Settings → Hooks**.
+3. Open **UserPromptSubmit**. The entry may be named **Unnamed hook**. Before trusting it, verify these fields:
 
-   | Campo | Qué comprobar |
+   | Field | What to check |
    | --- | --- |
-   | Source | `User config` en `~\.codex\hooks.json` |
-   | Command | El Python de `%LOCALAPPDATA%\Brilliant\bridge\Scripts\python.exe` seguido de `-I -m brilliant.hook codex` |
+   | Source | `User config` in `~\.codex\hooks.json` |
+   | Command | Python from `%LOCALAPPDATA%\Brilliant\bridge\Scripts\python.exe` followed by `-I -m brilliant.hook codex` |
    | Mode | `Sync` |
 
-   Windows puede abreviar carpetas como `BRILLI~1`. Si no reconoces el ejecutable o los argumentos, revisa la instalación antes de aprobarlo.
-4. Selecciona la entrada de Brilliant y acepta la revisión de confianza si está pendiente. Comprueba que esté habilitada con **[x]** y que **Trust** indique **Trusted**. Los cambios se guardan automáticamente.
-5. Abre una conversación nueva en la raíz del proyecto. Si cambia el comando tras una actualización, vuelve a revisarlo.
+   Windows may shorten folder names like `BRILLIANT` to `BRILLI~1`. If you do not recognize the executable or arguments, inspect the installation before approving.
+4. Select the Brilliant entry and accept the trust prompt if pending. Confirm it is enabled with **[x]** and **Trust** shows **Trusted**. Changes save automatically.
+5. Open a new conversation at the project root. If the command changes after an update, review it again.
 
-## Comprobar una ejecución real
+## Verifying a Real Run
 
-Elige un proyecto con código y documentación. Prueba una petición normal sin mencionar Brilliant. Para un proyecto de compras puedes usar esta y adaptar el tema a tu código.
+Pick a project with code and documentation. Try a normal prompt without mentioning Brilliant. For a shopping project, you can adapt this prompt to your codebase:
 
-> Revisa el cálculo del total de compra. Sin herramientas ni cambios. Indica solo los archivos y los criterios de revisión ya disponibles en contexto.
+> Check the purchase total calculation. No tools or edits. Report only the files and review criteria already available in context.
 
-En PowerShell, desde la raíz del repositorio de Brilliant, ejecuta lo siguiente. Sustituye `.` por la ruta entre comillas del proyecto probado si es otro.
+In PowerShell, from the Brilliant repository root, run the following (replace `.` with the quoted path to the tested project if different):
 
 ```powershell
 $py = "$env:LOCALAPPDATA\Brilliant\bridge\Scripts\python.exe"
 & $py -I scripts\verify_clients.py .
 ```
 
-- **Configuración**. Busca `'trust': 'trusted'`, `'enabled': True` y `errores 0`.
-- **Ejecución**. Comprueba que la hora del último evento `codex` coincida con tu petición. El diagnóstico muestra el último evento real del cliente entre todos los proyectos. Para comprobar el aislamiento, repite la prueba en otra carpeta y compara las rutas de ambas respuestas.
-- **Contenido**. Busca `state` igual a `injected`, `semantic` y `skill` en `True`, y valores positivos de `roles` y `references`. Los roles aportan criterios de especialistas. Su selección no inicia subagentes.
+- **Configuration**: Look for `'trust': 'trusted'`, `'enabled': True`, and `0` errors.
+- **Execution**: Verify that the timestamp of the latest `codex` event matches your request. The diagnostic shows the last real client event across all projects. To verify isolation, repeat the test in another folder and compare the paths in both replies.
+- **Content**: Look for `state` equal to `injected`, `semantic` and `skill` set to `True`, and positive `roles` and `references` counts. Roles provide specialist criteria; selecting them does not spawn subagents.
 
-## Si algo falla
+## Troubleshooting
 
-- **Falta la entrada**. Comprueba la [instalación global](global.md#instalar-o-actualizar) y vuelve a abrir Codex con el mismo perfil.
-- **Aparece `untrusted` o está desmarcada**. Revisa la confianza y la activación por separado en `/hooks`.
-- **Falta un evento reciente**. Inicia una sesión nueva y prueba con una tarea concreta. Una consulta por MCP o `recall` puede funcionar como respaldo sin ejecutar el hook.
-- **Hay cero referencias**. Comprueba la raíz y el [índice del proyecto](../projects/vector-index.md). En una carpeta recién abierta, espera a que termine la indexación y repite la consulta con términos del proyecto.
+- **Missing entry**: Check the [global installation](global.md#install-or-update) and reopen Codex with the same profile.
+- **Shows `untrusted` or unchecked**: Review trust and enablement separately in `/hooks`.
+- **No recent event**: Start a new session and try a concrete task. An MCP query or `recall` works as a fallback without running the hook.
+- **Zero references**: Check the root and the [project index](../projects/vector-index.md). In a newly opened folder, wait for indexing to finish and repeat the query with project terms.
 
-## Ejemplo de verificación en dos proyectos
+## Two-Project Verification Example
 
-En sesiones nuevas de Codex, la petición de ejemplo produjo estas referencias sin llamar a herramientas durante la respuesta.
+In fresh Codex sessions, the example prompt produced these references without calling any tools during the response:
 
-| Proyecto de prueba | Referencias recuperadas |
+| Test project | Retrieved references |
 | --- | --- |
-| Orbit | `precios_Orbit.md` y `calculo_Orbit.py` |
-| Delta | `precios_Delta.md` y `calculo_Delta.py` |
+| Orbit | `precios_Orbit.md` and `calculo_Orbit.py` |
+| Delta | `precios_Delta.md` and `calculo_Delta.py` |
 
-En cada sesión se registraron dos referencias, dos roles y una skill. Codex recibió rutas y líneas para orientar la revisión. Para evaluar el cálculo hay que leer el contenido de esos archivos.
+Each session recorded two references, two roles, and one skill. Codex received paths and line numbers to guide the review; evaluating the calculation still requires reading those files.
 
-## Desactivar el hook
+## Disabling the Hook
 
-Para desactivar la inyección automática, desmarca solo esa entrada en `/hooks`. Las reglas globales y MCP siguen disponibles. Consulta también la [documentación oficial de hooks de Codex](https://developers.openai.com/codex/hooks/).
+To disable automatic injection, uncheck only that entry in `/hooks`. Global rules and MCP remain available. See also the [official Codex hooks documentation](https://developers.openai.com/codex/hooks/).

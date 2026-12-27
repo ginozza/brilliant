@@ -1,9 +1,9 @@
-# Diagnóstico
+# Troubleshooting
 
-- Si falta el ejecutable usa `uv run --locked brilliant doctor` en el repositorio. Comprueba BRILLIANT_HOME y si ejecutaste init.
-- Si un perfil no puede ejecutar un flujo, consulta profiles list y projects inspect. Debe estar instalado, activo y asignado al proyecto.
-- Si una habilidad integrada desapareció, usa `brilliant repair`. Las modificaciones inesperadas bloquean la reparación para evitar sobrescribir cambios. Guarda los archivos e investiga antes de restaurar en una ubicación nueva.
-- Ante un bloqueo espera a que termine el comando de render o inferencia. Solo se permite una operación por almacén. Una ejecución marcada running tras una interrupción requiere revisión del archivo y repetición manual.
-- Consulta `brilliant logs` y `brilliant workflows history` para errores. Un proveedor sin credenciales se indica desconectado. Una respuesta de salud no garantiza acceso al modelo.
-- Para fallos de vídeo usa `brilliant studio doctor`, comprueba FFmpeg y FFprobe en PATH y sigue la guía de Creator Studio.
-- Si se interrumpió una instalación, repite el script con los mismos argumentos. Una instalación parcial con archivos distintos queda bloqueada. Conserva la carpeta e inicia con --home en otra ruta, o restaura una copia válida.
+- If the executable is missing, run `uv run --locked brilliant doctor` in the repository. Check `BRILLIANT_HOME` and whether you ran `init`.
+- If a profile cannot run a workflow, check `profiles list` and `projects inspect`. It must be installed, active, and assigned to the project.
+- If a built-in skill went missing, run `brilliant repair`. Unexpected modifications block repair to avoid overwriting changes. Back up the files and investigate before restoring into a new location.
+- On a lock error, wait for the running render or inference command to finish. Only one mutating operation is allowed per store. A run marked `running` after an interruption requires inspecting the file and re-running manually.
+- Check `brilliant logs` and `brilliant workflows history` for errors. A provider without credentials is reported as offline. A health check response does not guarantee model access.
+- For video failures, run `brilliant studio doctor`, verify FFmpeg and FFprobe are on `PATH`, and follow the Creator Studio guide.
+- If an installation was interrupted, re-run the script with the same arguments. A partial installation with different files is blocked. Keep the folder and initialize with `--home` in another path, or restore a valid backup.

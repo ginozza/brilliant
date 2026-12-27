@@ -35,7 +35,7 @@ def setup():
                 new,
             )
             if not valid(new, expected):
-                raise ValueError("Descarga E5 inválida")
+                raise ValueError("Invalid E5 download")
             os.replace(new, path)
 
 
@@ -43,7 +43,7 @@ def setup():
 def engine():
     for name, expected in FILES.items():
         if not valid(ROOT / name, expected):
-            raise ValueError("Huella E5 inválida")
+            raise ValueError("Invalid E5 checksum")
     import onnxruntime as ort
     from tokenizers import Tokenizer
 

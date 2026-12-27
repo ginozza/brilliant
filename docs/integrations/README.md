@@ -1,25 +1,25 @@
-# Exportar y comprobar integraciones
+# Exporting and Checking Integrations
 
-Para la instalación global en Windows, consulta [Activar Brilliant en Codex](codex.md).
+For global installation on Windows, see [Enabling Brilliant in Codex](codex.md).
 
-## Proyecto de un proveedor
+## Single-Provider Project
 
-Usa un directorio nuevo. Antes de empezar instala el perfil engineering. Los perfiles activos aportan instrucciones. Incluye de forma explícita cada skill que quieras exportar.
+Use a new directory. Before starting, install the `engineering` profile. Active profiles contribute instructions. Explicitly include each skill you want to export.
 
 ```sh
-mkdir laboratorio
+mkdir lab
 brilliant adapters list
-brilliant adapters plan codex laboratorio --skill engineering
-brilliant --approve adapters sync codex laboratorio --skill engineering
-brilliant adapters validate codex laboratorio --skill engineering
-brilliant --approve adapters rollback codex laboratorio
+brilliant adapters plan codex lab --skill engineering
+brilliant --approve adapters sync codex lab --skill engineering
+brilliant adapters validate codex lab --skill engineering
+brilliant --approve adapters rollback codex lab
 ```
 
-Revisa todo el contenido del plan antes de aprobar. Cada sync sustituye la selección anterior, incluidos los recursos que omitas. Conserva hasta diez instantáneas por destino y proveedor. Los archivos ajenos y los editados después de la sincronización bloquean el cambio. En caso de colisión, exporta a otra carpeta y combina a mano. Tras una interrupción abrupta revisa los archivos parciales antes de reintentar. La restauración no elimina carpetas vacías. Las instantáneas se asocian a rutas absolutas mediante una huella. En otra ruta exporta de nuevo en un árbol limpio.
+Review the entire plan before approving. Each `sync` replaces the previous selection, including any resources you omit. Up to ten snapshots are kept per target and provider. Unrelated files or files edited after sync block the change. On a conflict, export to another folder and merge manually. After an abrupt interruption, inspect partial files before retrying. Rollback does not remove empty directories. Snapshots are tied to absolute paths via a hash. On a different path, export again into a clean tree.
 
-Añade --mcp a plan, sync y validate para incluir el servidor remoto de documentación de OpenAI. Verifica antes de transmitir consultas. Solo en Claude, --hook configura un aviso fijo de sesión y deniega Bash, Write, Edit y WebFetch. Los exports de skills verifican la huella, rechazan archivos ejecutables y limitan recursos a texto. No se garantiza protección contra inyección de instrucciones. El cliente externo controla los permisos efectivos. Ver [matriz](../research/compatibility-matrix.md).
+Add `--mcp` to `plan`, `sync`, and `validate` to include the remote OpenAI documentation server; verify before transmitting queries. On Claude only, `--hook` configures a fixed session notice and denies `Bash`, `Write`, `Edit`, and `WebFetch`. Skill exports verify checksums, reject executable files, and restrict resources to text. Prompt-injection protection is not guaranteed. The external client controls effective permissions. See the [compatibility matrix](../research/compatibility-matrix.md).
 
-## Sondas de disponibilidad
+## Availability Probes
 
 ```sh
 brilliant integrations list
@@ -28,14 +28,14 @@ brilliant --approve integrations connect ollama
 brilliant --approve integrations disconnect ollama
 ```
 
-Usa el servicio local ya iniciado o sustituye ollama por otro nombre de la tabla. Test hace una consulta GET al endpoint fijo mostrado en list. Connect registra el nombre si la respuesta cumple el contrato. Disconnect borra el registro local, sin revocar tokens. Para automatizar comprueba connected en el resultado JSON. Enabled indica registro previo y ready solo comprueba si existe la variable requerida. Estas sondas son independientes de la autenticación del cliente y de los flujos de otros módulos.
+Use an already-running local service or replace `ollama` with another name from the table. `test` sends a GET request to the fixed endpoint shown in `list`. `connect` records the name if the response matches the contract. `disconnect` removes the local record without revoking tokens. For automation, check `connected` in the JSON output. `enabled` indicates prior registration, and `ready` only checks whether the required environment variable exists. These probes are independent of client authentication and other modules' workflows.
 
-| Nombre | Preparación |
+| Name | Preparation |
 |---|---|
-| github | Inyecta GITHUB_TOKEN desde un gestor de secretos. Usa un token personal con el mínimo acceso para consultar /user. |
-| openai | Inyecta OPENAI_API_KEY con permiso de lectura de modelos para /v1/models. |
-| n8n | Inicia una instancia local de confianza en 5678. Inyecta N8N_API_KEY con lectura de flujos. Comprueba quién controla el puerto antes de enviar la clave por HTTP local. |
-| ollama | Sirve el API en loopback 11434. Comprueba etiquetas, sin descargar modelos. |
-| comfyui | Inicia el servidor local en 8188. Comprueba estadísticas sin encolar trabajos. |
+| github | Inject `GITHUB_TOKEN` from a secrets manager. Use a personal token with minimal access to query `/user`. |
+| openai | Inject `OPENAI_API_KEY` with model read permission for `/v1/models`. |
+| n8n | Start a trusted local instance on `5678`. Inject `N8N_API_KEY` with workflow read access. Check who controls the port before sending the key over local HTTP. |
+| ollama | Serve the API on loopback `11434`. Checks tags without downloading models. |
+| comfyui | Start the local server on `8188`. Checks stats without queuing jobs. |
 
-No introduzcas secretos en argumentos, memoria o archivos de proyecto. Los sondeos no siguen redirecciones y no usan proxies del entorno. Sin red directa o con servicios incompatibles aparecerá un diagnóstico de desconexión.
+Do not enter secrets in arguments, memory, or project files. Probes do not follow redirects and ignore environment proxies. Without direct network access or with incompatible services, an offline diagnostic is reported.

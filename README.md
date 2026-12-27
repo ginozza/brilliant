@@ -1,58 +1,85 @@
-# Brilliant
+<div align="center">
+  <img src="docs/assets/logo.svg" alt="Brilliant logo" width="96" height="96" />
+  <h1>Brilliant</h1>
+  <p>Local-first workspace for specialist workflows, project indexing, personal operations, and media production.</p>
 
-[Indexación automática de código y documentos por proyecto](docs/projects/vector-index.md)
+  <p>
+    <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.4.0-09090B?style=flat-square" alt="Version 0.4.0" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-09090B?style=flat-square" alt="MIT License" /></a>
+    <a href="pyproject.toml"><img src="https://img.shields.io/badge/python-3.11%2B-09090B?style=flat-square" alt="Python 3.11+" /></a>
+    <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-09090B?style=flat-square" alt="Platforms: Windows, macOS, Linux" />
+    <a href="docs/decisions/001-local.md"><img src="https://img.shields.io/badge/architecture-local--first-09090B?style=flat-square" alt="Local-first architecture" /></a>
+  </p>
+</div>
 
-[Recuperación vectorial y activación automática en los tres clientes](docs/integrations/semantic.md)
+---
 
-[Activar Brilliant en Codex y comprobar que funciona](docs/integrations/codex.md) · Cómo reconocer `Unnamed hook` en `/hooks` y verificar el RAG por proyecto.
+Brilliant gives you a private, single-user command-line workspace for Windows, macOS, and Linux (`brilliant` or `pai`). From one terminal you can combine specialist profiles, organize projects, index codebases locally with CPU embeddings, manage personal finances in COP, track research and tasks, automate workflows, and render video. Data is stored by default in `~/.brilliant`.
 
-Entorno personal de trabajo para Windows, macOS y Linux. Desde una terminal puedes combinar perfiles, organizar proyectos, usar especialistas con un modelo local, revisar gastos en COP y producir vídeos. Los datos se guardan por defecto en `~/.brilliant`. La CLI también responde a `pai`.
+- [Per-project automatic code & document indexing](docs/projects/vector-index.md)
+- [Hybrid semantic retrieval & hooks across Codex, Claude Code, and Antigravity](docs/integrations/semantic.md)
+- [Enabling & verifying Brilliant in Codex on Windows](docs/integrations/codex.md) · recognizing `Unnamed hook` in `/hooks` and verifying per-project RAG
+- [Project status & verification](docs/development/PROJECT-STATUS.md) · [Security model](SECURITY.md) · [Design decisions](docs/decisions/001-local.md)
 
-**Versión 0.4.0 · MIT** · [Estado y verificación](docs/development/PROJECT-STATUS.md) · [Seguridad](SECURITY.md) · [Decisiones](docs/decisions/001-local.md)
+## Quickstart
 
-## Consulta global en Windows
+Run from the repository root with [uv](https://docs.astral.sh/uv/getting-started/installation/) on `PATH`. No account is required. The installers set up Python 3.13 and a local virtual environment.
 
-[Conectar Codex, Claude Code y Antigravity](docs/integrations/global.md) con el servidor local de solo lectura. Desde el repositorio puedes probar `uv run brilliant recall "revisar código y regresiones"` y `uv run brilliant focus "bridge retrieval"`.
-
-## Primer uso
-
-Desde la raíz del repositorio, con [uv](https://docs.astral.sh/uv/getting-started/installation/) en PATH. No se requiere una cuenta. Los instaladores preparan Python 3.13 y un entorno local.
-
-Windows PowerShell
+**Windows PowerShell**
 
 ```powershell
 .\install.ps1 --level full
 .\.venv\Scripts\brilliant.exe profiles list
 ```
 
-Linux, macOS y WSL2
+**Linux, macOS, and WSL2**
 
 ```sh
 sh install.sh --level full
 .venv/bin/brilliant profiles list
 ```
 
-En adelante usa el ejecutable anterior en lugar de `brilliant`, activa el entorno o antepón `uv run --locked` a cada comando. La instalación completa incluye los perfiles. Cada herramienta externa se instala por separado. Para ver solo las opciones de un comando añade `--help`. Usa las opciones generales antes del grupo.
+Afterward, use the executable above in place of `brilliant`, activate the virtual environment, or prefix commands with `uv run --locked`. A full install includes all built-in profiles; external tools are installed separately. Pass `--help` to inspect options for any command, and place global flags (`--approve`, `--json`, `--home`) before the command group.
 
 ```sh
 brilliant doctor
-brilliant projects create taller --description "Revisión del repositorio" --profiles engineering research-lab
-brilliant memory add "Priorizar pruebas de migración" --scope project:taller --source "Decisión de diseño"
-brilliant workflows run explore --project taller --repo . --brief "Identificar pruebas y rutas de entrada"
+brilliant projects create workshop --description "Repository review" --profiles engineering research-lab
+brilliant memory add "Prioritize migration tests" --scope project:workshop --source "Design decision"
+brilliant workflows run explore --project workshop --repo . --brief "Identify tests and entry points"
 brilliant --json workflows history
 ```
 
-El archivo Markdown generado contiene un mapa de símbolos y una guía. Para obtener respuestas de un modelo consulta [inferencia](docs/agents/README.md) y ejecuta con `--approve` y `--infer`. Las herramientas de datos y render funcionan independientemente del modelo. Los especialistas no ejecutan comandos del sistema.
+The generated Markdown report contains a symbol map and a structured workflow guide. Data and render tools work without an LLM. Specialists never execute system commands.
 
-En Windows, con el modelo local descargado y el proyecto taller creado, prueba `.\ai.ps1 --approve workflows run review --project taller --brief "Revisa el contrato de migración" --infer`. En Linux y macOS usa `sh ai.sh` en lugar de `.\ai.ps1`. Consulta los [resultados medidos](docs/benchmarking/README.md) antes de confiar en las respuestas.
+## Global Client Integration (Windows)
 
-## Guías
+[Connect Codex, Claude Code, and Antigravity](docs/integrations/global.md) to Brilliant's read-only local MCP server, hooks, and per-project vector index. From the repository, you can test retrieval and symbol navigation directly:
 
-- [Inicio](docs/getting-started/README.md) · [Instalación y actualización](docs/installation/README.md) · [Diagnóstico](docs/troubleshooting/README.md)
-- [Perfiles](docs/profiles/README.md) · [Proyectos](docs/projects/README.md) · [Agentes](docs/agents/README.md) · [Habilidades](docs/skills/README.md) · [Memoria](docs/memory/README.md)
-- [Herramientas](docs/tools/README.md) · [Adaptadores y servicios](docs/integrations/README.md) · [Matriz de clientes](docs/research/compatibility-matrix.md)
-- [Finanzas, negocio, investigación, agenda y automatización](docs/domains/README.md) · [Vídeo](docs/studio/README.md) · [Programación](docs/automation/README.md)
-- [Arquitectura](docs/architecture/README.md) · [Investigación](docs/research/ecosystem-landscape.md) · [Evaluación](docs/benchmarking/README.md)
-- [Respaldo](docs/backup-and-restore/README.md) · [Migración](docs/migration/README.md) · [Límites de seguridad](docs/security/README.md)
+```sh
+uv run brilliant recall "review code and regressions"
+uv run brilliant focus "bridge retrieval"
+```
 
-Brilliant se distribuye bajo la [licencia MIT](LICENSE). Las herramientas, modelos y habilidades de terceros conservan sus propias licencias.
+## Local Inference (Optional)
+
+To generate model responses, see the [inference guide](docs/agents/README.md) and pass `--approve` and `--infer`. On Windows, with the local model downloaded and the `workshop` project created:
+
+```powershell
+.\ai.ps1 --approve workflows run review --project workshop --brief "Review the migration contract" --infer
+```
+
+On Linux and macOS, use `sh ai.sh` instead of `.\ai.ps1`. Review the [measured benchmarks](docs/benchmarking/README.md) before relying on small-model outputs.
+
+## Documentation
+
+| Area | Guides |
+|---|---|
+| **Setup & Ops** | [Getting Started](docs/getting-started/README.md) · [Installation & Updates](docs/installation/README.md) · [Troubleshooting](docs/troubleshooting/README.md) · [Backup & Restore](docs/backup-and-restore/README.md) · [Migration](docs/migration/README.md) |
+| **Core Concepts** | [Profiles](docs/profiles/README.md) · [Projects](docs/projects/README.md) · [Project Vector Index](docs/projects/vector-index.md) · [Agents & Inference](docs/agents/README.md) · [Skills](docs/skills/README.md) · [Memory](docs/memory/README.md) |
+| **Domains & Studio** | [Finance, Business, Research, Tasks & Automation](docs/domains/README.md) · [Creator Studio](docs/studio/README.md) · [Scheduling & Events](docs/automation/README.md) |
+| **Ecosystem & Clients** | [Tools](docs/tools/README.md) · [Adapters & Probes](docs/integrations/README.md) · [Global Windows Setup](docs/integrations/global.md) · [Semantic Hooks](docs/integrations/semantic.md) · [Codex Guide](docs/integrations/codex.md) · [Client Matrix](docs/research/compatibility-matrix.md) |
+| **Engineering & Trust** | [Architecture](docs/architecture/README.md) · [Security Limits](docs/security/README.md) · [Benchmarks](docs/benchmarking/README.md) · [Ecosystem Research](docs/research/ecosystem-landscape.md) |
+
+## License
+
+Brilliant is distributed under the [MIT License](LICENSE). Third-party tools, model weights, and external skills retain their own licenses.

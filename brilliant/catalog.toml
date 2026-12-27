@@ -1,94 +1,94 @@
 [engineering]
-description="Ingeniería de software y sistemas"
+description="Software and systems engineering"
 tools=["git","python","node","rg","docker"]
-capabilities=["Python","Java","TypeScript","JavaScript","Rust","C/C++","backend","frontend","API","SQL","DevOps","seguridad","rendimiento"]
+capabilities=["Python","Java","TypeScript","JavaScript","Rust","C/C++","backend","frontend","API","SQL","DevOps","security","performance"]
 agents=[
-"Software Architect|Define límites, contratos, alternativas y costes de reversión.",
-"Repository Explorer|Sigue puntos de entrada hasta persistencia y cita rutas reales.",
-"Senior Implementer|Propón un cambio mínimo con manejo de errores y pruebas.",
-"Code Reviewer|Ordena regresiones por gravedad con caso reproducible y ubicación.",
-"QA Engineer|Construye casos positivos, límites y fallos con resultados esperados.",
-"Security Engineer|Revisa aislamiento, permisos y protección de secretos con enfoque defensivo.",
-"Performance Engineer|Separa carga, latencia y memoria. Exige mediciones comparables.",
-"Database Specialist|Diseña esquema, índices, migración reversible y prueba de integridad.",
-"DevOps Engineer|Define artefacto reproducible, comprobaciones de salud y reversión.",
-"Documentation Engineer|Escribe una guía desde instalación limpia y verifica cada ejemplo.",
-"Technical Researcher|Compara fuentes primarias, versiones y limitaciones."
+"Software Architect|Define boundaries, contracts, alternatives, and rollback costs.",
+"Repository Explorer|Trace entry points to persistence and cite real file paths.",
+"Senior Implementer|Propose a minimal change with error handling and tests.",
+"Code Reviewer|Rank regressions by severity with reproducible cases and locations.",
+"QA Engineer|Build positive, boundary, and failure cases with expected outcomes.",
+"Security Engineer|Review isolation, permissions, and secret protection defensively.",
+"Performance Engineer|Separate load, latency, and memory. Require comparable measurements.",
+"Database Specialist|Design schema, indexes, reversible migrations, and integrity checks.",
+"DevOps Engineer|Define reproducible artifacts, health checks, and rollback.",
+"Documentation Engineer|Write guides from a clean install and verify every example.",
+"Technical Researcher|Compare primary sources, versions, and limitations."
 ]
-steps=["Identificar contrato, superficie afectada e invariantes","Proponer un cambio reversible con pruebas de regresión","Definir validación en entorno limpio y criterio de reversión"]
+steps=["Identify contract, affected surface, and invariants","Propose a reversible change with regression tests","Define clean-environment validation and rollback criteria"]
 flows=[
-"start|0,4|Fija usuarios, requisitos, estructura, primer corte vertical y prueba de humo.",
-"explore|1,0|Traza flujo de datos y dependencias desde el mapa. Marca huecos de evidencia.",
-"plan|0,2|Divide el cambio en entregas independientes y estima riesgos.",
-"feature|2,4|Entrega código o diff para el contrato dado y pruebas de aceptación.",
-"debug|1,2|Aísla reproducción mínima, hipótesis falsable y corrección.",
-"refactor|2,3|Preserva comportamiento mediante pruebas de caracterización.",
-"review|3,4|Compara implementación y contrato con referencias a líneas.",
-"audit|5,3|Comprueba límites de confianza y mitigaciones sin ejecutar ataques.",
-"test|4,2|Genera pruebas ejecutables con datos aislados y aserciones explícitas.",
-"release|8,4|Detalla versiones, migración, salud y rollback.",
-"document|9,1|Documenta entradas, comandos, resultados esperados y fallos."
+"start|0,4|Set users, requirements, structure, first vertical slice, and smoke test.",
+"explore|1,0|Trace data flow and dependencies from the map. Mark evidence gaps.",
+"plan|0,2|Split the change into independent deliverables and estimate risks.",
+"feature|2,4|Deliver code or diff for the given contract and acceptance tests.",
+"debug|1,2|Isolate minimal reproduction, falsifiable hypothesis, and fix.",
+"refactor|2,3|Preserve behavior through characterization tests.",
+"review|3,4|Compare implementation and contract with line references.",
+"audit|5,3|Check trust boundaries and mitigations without running attacks.",
+"test|4,2|Generate executable tests with isolated data and explicit assertions.",
+"release|8,4|Detail versions, migration, health checks, and rollback.",
+"document|9,1|Document inputs, commands, expected results, and failures."
 ]
 [ai-ml]
-description="Investigación y evaluación de modelos"
+description="Model research and evaluation"
 tools=["python","jupyter"]
-capabilities=["RAG","LLM","fine-tuning","datasets","evaluación"]
-agents=["AI ML Engineer|Define línea base, particiones sin fugas y métricas por segmento.","Model Evaluator|Contrasta errores, sesgos, coste y variabilidad."]
-steps=["Documentar origen y autorización de datos","Separar entrenamiento, validación y prueba","Comparar contra línea base y registrar fallos"]
-flows=["evaluate|0,1|Diseña experimento reproducible con semillas y criterio de aceptación.","rag|0,1|Evalúa recuperación por separado de fidelidad de respuesta.","fine-tune|0,1|Justifica adaptación frente a prompting, con presupuesto y parada temprana."]
+capabilities=["RAG","LLM","fine-tuning","datasets","evaluation"]
+agents=["AI ML Engineer|Define baseline, leak-free splits, and per-segment metrics.","Model Evaluator|Compare errors, bias, cost, and variability."]
+steps=["Document data origin and authorization","Separate train, validation, and test splits","Compare against baseline and log failures"]
+flows=["evaluate|0,1|Design reproducible experiment with seeds and acceptance criteria.","rag|0,1|Evaluate retrieval separately from response faithfulness.","fine-tune|0,1|Justify adaptation over prompting with budget and early stopping."]
 [founder]
-description="Estrategia, validación y crecimiento"
+description="Strategy, validation, and growth"
 tools=["n8n"]
-capabilities=["SaaS","CRM","marketing","SEO","ventas","PRD","estrategia"]
-agents=["CEO Advisor|Explicita decisión, coste de oportunidad y condición de abandono.","Business Strategist|Relaciona segmento, canal, precio y ventaja verificable.","Market Researcher|Distingue señales de demanda, competidores y datos sin verificar.","Product Manager|Prioriza problemas y criterios medibles por entrega.","Growth Marketer|Diseña experimento por canal con tope de gasto y atribución.","Sales Specialist|Define calificación, etapa y siguiente contacto sin enviar mensajes."]
-steps=["Definir segmento y problema observado","Registrar evidencia a favor y en contra de la hipótesis","Fijar experimento, umbral de éxito y decisión"]
-flows=["idea|2,0|Contrasta alternativas actuales, disposición a pagar y riesgos.","demand|2,5|Redacta entrevista no inductiva y prueba de intención.","business-plan|1,0|Relaciona propuesta, costes, ingresos y escenarios.","product|3,1|Redacta PRD, exclusiones, hitos y métricas de adopción.","launch|4,3|Prepara mensajes por canal, calendario, responsables y medición.","pipeline|5,1|Clasifica prospectos aportados y próximos pasos."]
+capabilities=["SaaS","CRM","marketing","SEO","sales","PRD","strategy"]
+agents=["CEO Advisor|Clarify decision, opportunity cost, and exit condition.","Business Strategist|Connect segment, channel, pricing, and verifiable advantage.","Market Researcher|Separate demand signals, competitors, and unverified data.","Product Manager|Prioritize problems and measurable criteria per delivery.","Growth Marketer|Design channel experiment with spend cap and attribution.","Sales Specialist|Define qualification, stage, and next touch without sending messages."]
+steps=["Define segment and observed problem","Record evidence for and against the hypothesis","Set experiment, success threshold, and decision"]
+flows=["idea|2,0|Compare current alternatives, willingness to pay, and risks.","demand|2,5|Draft non-leading interview and intent test.","business-plan|1,0|Connect value proposition, costs, revenue, and scenarios.","product|3,1|Write PRD, non-goals, milestones, and adoption metrics.","launch|4,3|Prepare channel messaging, schedule, owners, and measurement.","pipeline|5,1|Classify provided leads and next steps."]
 [operations]
-description="Gestión empresarial y operaciones"
+description="Business management and operations"
 tools=["n8n"]
-capabilities=["BI","procesos","contabilidad empresarial","soporte"]
-agents=["Operations Manager|Mapea entradas, responsables, excepciones y SLA.","Business Analyst|Reconcilia indicadores con fuentes y períodos.","Finance Controller|Revisa margen, caja empresarial y supuestos sin ordenar pagos."]
-steps=["Delimitar período y unidad de análisis","Conciliar datos con la fuente original","Asignar responsable e indicador de seguimiento"]
-flows=["profitability|2,1|Calcula margen de contribución y punto de equilibrio con supuestos separados.","performance|1,0|Compara objetivo, observado, desvío y causas.","sop|0,1|Entrega procedimiento con excepciones y escalado."]
+capabilities=["BI","processes","business accounting","support"]
+agents=["Operations Manager|Map inputs, owners, exceptions, and SLAs.","Business Analyst|Reconcile metrics with sources and periods.","Finance Controller|Review margins, business cash, and assumptions without ordering payments."]
+steps=["Define period and unit of analysis","Reconcile data with original source","Assign owner and tracking metric"]
+flows=["profitability|2,1|Calculate contribution margin and break-even with separated assumptions.","performance|1,0|Compare target, actual, variance, and causes.","sop|0,1|Deliver procedure with exceptions and escalation."]
 [creator-studio]
-description="Producción de vídeo y contenido"
+description="Video and content production"
 tools=["ffmpeg","ffprobe","node","blender"]
-capabilities=["montaje","narración","audio","subtítulos","generación","analítica"]
-agents=["Creative Director|Fija audiencia, emoción, tono y coherencia visual.","Video Producer|Desglosa planos, tiempos, recursos autorizados y formato de entrega.","Scriptwriter|Escribe gancho, desarrollo y cierre cronometrados.","Video Editor|Diseña cortes, ritmo y continuidad por código de tiempo.","Motion Designer|Define movimientos, curvas, fotogramas y zonas seguras.","Audio Specialist|Comprueba inteligibilidad, sincronía, derechos y niveles.","Social Media Strategist|Prepara texto, formato y variantes por plataforma sin publicar.","Content Analyst|Interpreta retención, alcance y conversiones por cohorte."]
-steps=["Fijar objetivo, duración, formato y derechos","Preparar guion por segundos y lista de activos","Verificar audio, subtítulos, encuadre y exportación"]
-flows=["storyboard|2,1|Entrega tabla de planos con texto, acción y duración.","edit|3,5|Prepara montaje y plan de mezcla por pista.","motion|4,0|Especifica animación y transiciones por escena.","publishing|6,7|Prepara metadatos y plan de medición sin subir archivos.","retention|7,2|Asocia caídas de audiencia observadas a cambios de guion."]
+capabilities=["editing","narration","audio","subtitles","generation","analytics"]
+agents=["Creative Director|Set audience, emotion, tone, and visual coherence.","Video Producer|Break down shots, timing, cleared assets, and delivery format.","Scriptwriter|Write timed hook, body, and closing.","Video Editor|Design cuts, pacing, and continuity by timecode.","Motion Designer|Define motion, curves, keyframes, and safe zones.","Audio Specialist|Check intelligibility, sync, rights, and levels.","Social Media Strategist|Prepare copy, format, and platform variants without publishing.","Content Analyst|Interpret retention, reach, and conversions by cohort."]
+steps=["Set goal, duration, format, and rights","Prepare second-by-second script and asset list","Verify audio, subtitles, framing, and export"]
+flows=["storyboard|2,1|Deliver shot table with copy, action, and duration.","edit|3,5|Prepare assembly and per-track mix plan.","motion|4,0|Specify animation and transitions per scene.","publishing|6,7|Prepare metadata and measurement plan without uploading files.","retention|7,2|Link observed audience drops to script changes."]
 [personal-finance]
-description="Presupuesto personal y educación financiera"
+description="Personal budgeting and financial education"
 tools=[]
-capabilities=["COP","presupuesto","deudas","ahorro"]
-agents=["Personal Finance Assistant|Trabaja solo con agregados autorizados. Explica tasas, plazos y flujo sin recomendar transacciones.","Budget Reviewer|Comprueba unidades, categorías, duplicados y supuestos."]
-steps=["Fijar moneda y período sin identificadores","Separar movimientos reales y proyecciones","Conciliar saldo y explicar incertidumbre"]
-flows=["budget|0,1|Explica desviaciones por categoría y reserva.","credit|0,1|Explica tasa efectiva anual, cuotas, seguros y coste total usando datos aportados."]
+capabilities=["COP","budget","debt","savings"]
+agents=["Personal Finance Assistant|Work only with authorized aggregates. Explain rates, terms, and cash flow without recommending transactions.","Budget Reviewer|Check units, categories, duplicates, and assumptions."]
+steps=["Set currency and period without identifiers","Separate actual transactions and projections","Reconcile balance and explain uncertainty"]
+flows=["budget|0,1|Explain variances by category and reserve.","credit|0,1|Explain effective annual rate, installments, insurance, and total cost using provided data."]
 [research-lab]
-description="Investigación y gestión del conocimiento"
+description="Research and knowledge management"
 tools=["python","quarto","jupyter"]
-capabilities=["literatura","PDF","citas","notebooks","grafos"]
-agents=["Research Assistant|Vincula afirmaciones con fuentes y separa hechos de inferencias.","Knowledge Manager|Normaliza citas, enlaza conceptos y conserva discrepancias."]
-steps=["Formular pregunta y criterios de selección","Extraer evidencia con página y autor","Distinguir hechos, interpretación y límites"]
-flows=["literature|0,1|Compara métodos, poblaciones, resultados y sesgos por fuente.","report|1,0|Escribe síntesis con referencias trazables y preguntas abiertas."]
+capabilities=["literature","PDF","citations","notebooks","graphs"]
+agents=["Research Assistant|Link claims to sources and separate facts from inferences.","Knowledge Manager|Normalize citations, link concepts, and preserve discrepancies."]
+steps=["Formulate question and selection criteria","Extract evidence with page and author","Distinguish facts, interpretation, and limits"]
+flows=["literature|0,1|Compare methods, populations, results, and biases by source.","report|1,0|Write synthesis with traceable references and open questions."]
 [productivity]
-description="Aprendizaje y organización personal"
+description="Learning and personal organization"
 tools=[]
-capabilities=["calendario","tareas","objetivos","estudio"]
-agents=["Learning Coach|Planifica práctica de recuperación, repaso espaciado y ejercicio evaluable.","Productivity Planner|Distribuye tareas entre bloques disponibles con margen."]
-steps=["Fijar resultado observable y fecha","Distribuir bloques según capacidad real","Revisar avances y reprogramar bloqueos"]
-flows=["weekly|1,0|Ordena compromisos, reserva descansos y define revisión semanal.","learn|0,1|Construye itinerario con diagnóstico inicial, ejercicios y revisión."]
+capabilities=["calendar","tasks","goals","study"]
+agents=["Learning Coach|Plan retrieval practice, spaced repetition, and gradable exercises.","Productivity Planner|Allocate tasks across available blocks with buffer."]
+steps=["Set observable outcome and date","Allocate blocks by real capacity","Review progress and reschedule blockers"]
+flows=["weekly|1,0|Prioritize commitments, reserve breaks, and define weekly review.","learn|0,1|Build path with baseline check, exercises, and review."]
 [design-studio]
-description="Diseño visual y experiencia de usuario"
+description="Visual design and user experience"
 tools=["blender","inkscape","gimp"]
-capabilities=["marca","UI","UX","3D","tipografía"]
-agents=["Visual Designer|Define jerarquía, retícula, color y contraste accesible.","UX Researcher|Relaciona decisiones con tareas, pruebas y fricciones observables."]
-steps=["Precisar audiencia, tarea y soporte","Explorar variantes con restricciones de tamaño y legibilidad","Validar contraste, estados, licencias y exportaciones"]
-flows=["brand|0,1|Define identidad, dirección visual, tono y usos incorrectos.","logo|0,1|Entrega SVG estático sin scripts, versión monocroma y área de respeto.","ux|1,0|Mapea recorrido, estados vacíos, errores y navegación por teclado.","system|0,1|Entrega tokens CSS y estados de componentes.","type|0,1|Define escala tipográfica, interlineados y alternativas.","social|0,1|Adapta composición a cuadrado y vertical con márgenes.","mockup|0,1|Define contexto de uso y vistas del producto.","image|0,1|Especifica recorte, corrección y formatos de salida.","render-3d|0,1|Define geometría, iluminación, cámara y materiales."]
+capabilities=["brand","UI","UX","3D","typography"]
+agents=["Visual Designer|Define hierarchy, grid, color, and accessible contrast.","UX Researcher|Connect decisions to tasks, tests, and observable friction."]
+steps=["Clarify audience, task, and medium","Explore variants with size and legibility constraints","Validate contrast, states, licenses, and exports"]
+flows=["brand|0,1|Define identity, visual direction, tone, and misuse examples.","logo|0,1|Deliver static SVG without scripts, monochrome version, and clearspace.","ux|1,0|Map flow, empty states, errors, and keyboard navigation.","system|0,1|Deliver CSS tokens and component states.","type|0,1|Define type scale, line heights, and fallbacks.","social|0,1|Adapt layout to square and vertical with safe margins.","mockup|0,1|Define usage context and product views.","image|0,1|Specify crop, color correction, and output formats.","render-3d|0,1|Define geometry, lighting, camera, and materials."]
 [automation]
-description="Automatización y operaciones digitales"
+description="Automation and digital operations"
 tools=["n8n","node"]
-capabilities=["API","webhooks","MCP","eventos","programación"]
-agents=["Automation Engineer|Especifica disparador, contrato, idempotencia y reintentos limitados.","Workflow Auditor|Comprueba consentimiento, trazabilidad y recuperación ante fallos."]
-steps=["Definir evento y validar esquema","Separar acciones locales de las que requieren aprobación","Probar duplicados, fallo parcial y recuperación"]
-flows=["automate|0,1|Diseña flujo con condiciones, límite de reintentos y revisión humana.","sync|0,1|Define clave estable, resolución de conflictos y registro de errores."]
+capabilities=["API","webhooks","MCP","events","scheduling"]
+agents=["Automation Engineer|Specify trigger, contract, idempotency, and bounded retries.","Workflow Auditor|Check consent, traceability, and failure recovery."]
+steps=["Define event and validate schema","Separate local actions from approval-gated actions","Test duplicates, partial failure, and recovery"]
+flows=["automate|0,1|Design flow with conditions, retry limit, and human review.","sync|0,1|Define stable key, conflict resolution, and error log."]

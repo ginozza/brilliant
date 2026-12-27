@@ -323,7 +323,7 @@ def handle(args: argparse.Namespace) -> dict:
                 + "\n\n".join(s["text"] for s in data["scenes"])
             )
             f.write(
-                "\n\n- [ ] Confirmar fuentes, licencias y consentimiento\n- [ ] Revisar recortes, voz y subtítulos\n- [ ] Autorizar publicación manual\n"
+                "\n\n- [ ] Confirm sources, licenses, and consent\n- [ ] Review cuts, voice, and subtitles\n- [ ] Authorize manual publishing\n"
             )
         return {"draft": str(out)}
     return sound(root, args)

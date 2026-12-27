@@ -1,5 +1,5 @@
-# Programación y eventos
+# Scheduling and Events
 
-Las reglas se materializan al ejecutar `brilliant automation tick`. Programa este comando con una ruta absoluta al ejecutable mediante el Programador de tareas, cron o launchd, usando la misma cuenta y BRILLIANT_HOME. Para un espacio independiente usa `brilliant automation --space taller tick`. No hace falta un servicio residente. La programación crea tareas locales y no ejecuta comandos proporcionados por modelos.
+Rules materialize when `brilliant automation tick` runs. Schedule this command using the absolute path to the installed executable via Task Scheduler, `cron`, or `launchd`, using the same user account and `BRILLIANT_HOME`. For a separate space, run `brilliant automation --space workshop tick`. No resident daemon is required. Scheduling creates local tasks and does not execute commands provided by models.
 
-Usa `brilliant automation on entrega "Revisar entrega"` y `brilliant automation emit entrega lote-001`. La clave evita duplicar el evento. Consulta `brilliant automation status` para verificar su procesamiento. Los envíos de webhooks requieren una orden aprobada por separado. Consulta [ejemplos y límites](../domains/README.md).
+Use `brilliant automation on delivery "Review delivery"` and `brilliant automation emit delivery batch-001`. The key prevents duplicate events. Check `brilliant automation status` to verify processing. Webhook deliveries require a separate approved command. See [examples and limits](../domains/README.md).

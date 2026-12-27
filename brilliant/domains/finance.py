@@ -45,10 +45,10 @@ def ingest(db: sqlite3.Connection, path: Path) -> dict:
         amount = money(row["amount"], signed=True)
         if row.get("currency", "COP").strip().upper() != "COP":
             raise ValueError(
-                "Convierte y verifica la moneda antes de importar. Solo COP."
+                "Convert and verify currency before importing. COP only."
             )
         category = row.get("category", "").strip() or next(
-            (label for term, label in rules if term in memo.casefold()), "Sin categoría"
+            (label for term, label in rules if term in memo.casefold()), "Uncategorized"
         )
         ref = (
             "id:" + required(row["id"])
@@ -61,7 +61,7 @@ def ingest(db: sqlite3.Connection, path: Path) -> dict:
         if previous is not None:
             if tuple(previous) != (day, memo, amount):
                 raise ValueError(
-                    f"El identificador de la fila {index} ya tiene otro movimiento."
+                    f"Row {index} identifier already belongs to another transaction."
                 )
             continue
         db.execute(
@@ -79,7 +79,7 @@ def ingest(db: sqlite3.Connection, path: Path) -> dict:
 
 def report(db: sqlite3.Connection, month: str, months: int) -> dict:
     if not 0 <= months <= 120:
-        raise ValueError("El horizonte debe estar entre 0 y 120 meses.")
+        raise ValueError("Horizon must be between 0 and 120 months.")
     budget = dict(
         db.execute("SELECT category,amount FROM budgets WHERE month=?", (month,))
     )
@@ -129,7 +129,7 @@ def report(db: sqlite3.Connection, month: str, months: int) -> dict:
     }
     if months and count:
         result["scenario"] = {
-            "assumption": "Se repite el flujo observado sin ajustes, intereses ni saldo inicial.",
+            "assumption": "Observed cash flow repeats without adjustments, interest, or opening balance.",
             "months": months,
             "cumulative_cash_flow": cop((income - expense) * months),
         }
@@ -142,10 +142,10 @@ def handle(args: Namespace) -> dict | list:
         return {
             "currency": "COP",
             "checklist": [
-                "Compara tasas efectivas anuales para la misma modalidad y plazo.",
-                "Suma cuotas, seguros, comisiones y gastos. Distingue capital e intereses.",
-                "Verifica la certificación vigente para la fecha y modalidad en la Superintendencia Financiera.",
-                "Para convertir EA a tasa mensual usa (1 + EA decimal)^(1/12) - 1.",
+                "Compare effective annual rates for the same product type and term.",
+                "Sum installments, insurance, fees, and charges. Separate principal from interest.",
+                "Verify the current certification for the date and product type at Superintendencia Financiera.",
+                "To convert EA to a monthly rate use (1 + decimal EA)^(1/12) - 1.",
             ],
             "source": "https://www.superfinanciera.gov.co/",
             "rates_included": False,
@@ -196,26 +196,26 @@ def handle(args: Namespace) -> dict | list:
 
 
 def register(group):
-    command(group, "credit", "Guía educativa sobre crédito colombiano", handle)
-    command(group, "import", "Importar CSV en COP", handle, "csv")
+    command(group, "credit", "Educational guide on Colombian credit", handle)
+    command(group, "import", "Import COP CSV", handle, "csv")
     command(
         group,
         "rule",
-        "Asignar categoría por coincidencia en próximas importaciones",
+        "Assign category by match on future imports",
         handle,
         "term",
         "category",
     )
     command(
-        group, "entries", "Inspeccionar movimientos de un mes YYYY-MM", handle, "month"
+        group, "entries", "Inspect transactions for a YYYY-MM month", handle, "month"
     )
     command(
-        group, "categorize", "Corregir categoría por ID local", handle, "id", "category"
+        group, "categorize", "Fix category by local ID", handle, "id", "category"
     )
     command(
         group,
         "budget",
-        "Fijar tope de gastos YYYY-MM",
+        "Set spending limit YYYY-MM",
         handle,
         "month",
         "category",
@@ -224,7 +224,7 @@ def register(group):
     command(
         group,
         "goal",
-        "Registrar meta y ahorro actual",
+        "Record target and current savings",
         handle,
         "name",
         "target",
@@ -233,7 +233,7 @@ def register(group):
     command(
         group,
         "debt",
-        "Registrar capital inicial y saldo pendiente",
+        "Record initial principal and remaining balance",
         handle,
         "name",
         "target",
@@ -242,9 +242,9 @@ def register(group):
     command(
         group,
         "report",
-        "Ver flujo mensual y proyección opcional",
+        "View monthly cash flow and optional projection",
         handle,
         "month",
         ("--months", {"type": int, "default": 0}),
-        ("--html", {"help": "Guardar tablero privado en archivo .html nuevo"}),
+        ("--html", {"help": "Save private dashboard to a new .html file"}),
     )

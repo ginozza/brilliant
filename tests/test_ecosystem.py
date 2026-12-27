@@ -71,7 +71,7 @@ def test_conflicts(cli, tmp_path):
 
 def test_tampering(cli, tmp_path):
     (tmp_path / "home/skills/engineering/SKILL.md").write_text("replaced")
-    with pytest.raises(ValueError, match="Integridad"):
+    with pytest.raises(ValueError, match="Invalid integrity checksum"):
         cli(
             "--approve",
             "adapters",

@@ -27,7 +27,7 @@ from .core import (
 
 REGISTRY = {
     "obsidian-markdown": {
-        "description": "Markdown de Obsidian, propiedades y enlaces internos",
+        "description": "Obsidian Markdown, properties, and internal links",
         "source": "github:kepano/obsidian-skills@43d0e1faa2c671b07264cfd5e2406d6f5745eba5/plugins/obsidian/skills/obsidian-markdown",
         "sha256": "49caa7284c162438c02fd79d4015944df29d847623539ed95c79cbb35bc355e9",
         "license": "MIT (repository root)",
@@ -41,14 +41,14 @@ def inspect(folder: Path):
     match = re.fullmatch(r"---\n(.{1,16000}?)\n---\n(.+)", doc, re.S)
     check(
         match and match[2].strip(),
-        "SKILL.md debe incluir cabecera YAML e instrucciones",
+        "SKILL.md must include YAML frontmatter and instructions",
     )
     data = yaml.safe_load(match[1])
     name = ident(data["name"])
     check(
         isinstance(data["description"], str)
         and 0 < len(data["description"].strip()) <= 1024,
-        "Descripción inválida",
+        "Invalid description",
     )
     meta = data.get("metadata", {})
     version = str(meta.get("version", "0.0.0"))
@@ -64,7 +64,7 @@ def inspect(folder: Path):
         check(
             f.name.lower() not in {".env", ".git", "id_rsa"}
             and f.suffix not in {".pem", ".key"},
-            "Archivo privado",
+            "Private file",
         )
         if f.suffix.lower() not in {
             ".md",
@@ -94,7 +94,7 @@ def inspect(folder: Path):
 def download(url, limit):
     with urllib.request.urlopen(url, timeout=25) as r:
         data = r.read(limit + 1)
-        check(len(data) <= limit, "Recurso demasiado grande")
+        check(len(data) <= limit, "Resource too large")
         return data
 
 
@@ -104,19 +104,19 @@ def fetch(source, temp):
         digest(path)
         check(
             not temp.is_relative_to(path),
-            "La skill contiene el directorio de instalación",
+            "Skill contains the installation directory",
         )
         shutil.copytree(path, temp, symlinks=True)
         return str(path)
     m = re.fullmatch(r"github:([\w.-]+/[\w.-]+)@([0-9a-f]{40})/([\w./-]+)", source)
-    check(m, "Usa github:autor/repo@SHA_COMPLETO/ruta")
+    check(m, "Use github:owner/repo@FULL_SHA/path")
     repo, ref, folder = m.groups()
     tree = json.loads(
         download(
             f"https://api.github.com/repos/{repo}/git/trees/{ref}?recursive=1", 8000000
         )
     )
-    check(not tree["truncated"], "Árbol incompleto")
+    check(not tree["truncated"], "Incomplete tree")
     total = count = 0
     for obj in tree["tree"]:
         path = obj["path"]
@@ -131,11 +131,11 @@ def fetch(source, temp):
                 and not x.startswith(".")
                 for x in rel.split("/")
             ),
-            "Ruta no admitida",
+            "Unsupported path",
         )
         count += 1
         total += obj["size"]
-        check(total <= 32000000 and count <= 200, "Paquete demasiado grande")
+        check(total <= 32000000 and count <= 200, "Package too large")
         target = temp / rel
         target.parent.mkdir(parents=True, exist_ok=True)
         with target.open("xb") as f:
@@ -182,7 +182,7 @@ def run(a):
         name = ident(a.value)
         check(
             name not in s["installed"],
-            "Gestiona la skill integrada desde profiles remove",
+            "Manage built-in skills via profiles remove",
         )
         entries.pop(name)
         validate(a.home, s)
@@ -206,7 +206,7 @@ def run(a):
         if pin:
             check(
                 item["sha256"] == pin["sha256"] and item["name"] == a.value,
-                "El paquete no coincide con el registro",
+                "Package does not match registry",
             )
             item["license"] = pin["license"]
         if a.action == "scan":
@@ -214,31 +214,31 @@ def run(a):
         approval(a)
         check(
             (pin and not a.sha256) or a.sha256 == item["sha256"],
-            "Revisa skills scan y proporciona --sha256",
+            "Review skills scan and provide --sha256",
         )
         name = item.pop("name")
-        check(name not in catalog(s)[0], "Nombre reservado")
-        check(name not in item["dependencies"], "Autodependencia")
+        check(name not in catalog(s)[0], "Reserved name")
+        check(name not in item["dependencies"], "Self-dependency")
         target = a.home / "skills" / name
         if a.action == "update":
             previous = verify(a.home, name)
             check(
                 Version(previous["version"]) <= Version(item["version"]),
-                "Versión anterior",
+                "Older version",
             )
         else:
-            check(not target.exists() and name not in entries, "Ya existe")
+            check(not target.exists() and name not in entries, "Already exists")
         entries[name] = dict(item, source=source)
         visiting = set()
 
         def visit(k):
-            check(k not in visiting, "Dependencia circular")
+            check(k not in visiting, "Circular dependency")
             visiting.add(k)
             for dep, spec in entries[k]["dependencies"].items():
                 check(
                     dep in entries
                     and Version(entries[dep]["version"]) in SpecifierSet(spec),
-                    f"Instala primero {dep}{spec}",
+                    f"Install {dep}{spec} first",
                 )
                 visit(dep)
             visiting.remove(k)

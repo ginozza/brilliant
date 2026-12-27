@@ -1,81 +1,81 @@
 # Creator Studio
 
-Brilliant convierte un guion y archivos locales en MP4 H.264. Separa la carpeta de producción de tu repositorio público. Cada carpeta contiene el guion, los medios y las exportaciones. Copia la carpeta completa al migrar. Los archivos externos al directorio de datos de Brilliant requieren copia independiente.
+Brilliant turns a script and local files into an H.264 MP4. Keep the production folder separate from your public repository. Each folder holds the script, media, and exports; copy the entire folder when migrating. Files outside Brilliant's data directory require a separate copy.
 
-## Primera pieza
+## First Piece
 
-Usa FFmpeg y FFprobe con libx264, drawtext, subtítulos libass y una fuente disponible. Comprueba la instalación con `ffmpeg -filters`. En Windows puedes instalar Gyan.FFmpeg con winget, en macOS ffmpeg con Homebrew, y en Ubuntu o WSL ffmpeg y fonts-dejavu-core con apt.
+Use FFmpeg and FFprobe with `libx264`, `drawtext`, `libass` subtitles, and an available font. Verify your install with `ffmpeg -filters`. On Windows you can install `Gyan.FFmpeg` with `winget`, on macOS `ffmpeg` with Homebrew, and on Ubuntu or WSL `ffmpeg` and `fonts-dejavu-core` with `apt`.
 
 ```sh
 brilliant init
 brilliant studio doctor
 brilliant studio templates
-brilliant studio new taller --template education --brief "¿Cómo separar voz e imagen? | Graba una palmada visible. | Alinea el pico de audio con el contacto."
-brilliant studio render taller
-brilliant studio prepare taller
+brilliant studio new workshop --template education --brief "How to separate voice and image? | Record a visible clap. | Align the audio peak with contact."
+brilliant studio render workshop
+brilliant studio prepare workshop
 ```
 
-Cada barra separa escenas. Los textos largos se dividen a 96 caracteres. El campo guide sugiere una estructura para cada uno de los diez formatos. Edita en studio.json el texto, la duración entera de 1 a 120 segundos, fps (24, 25, 30 o 60) y dimensiones pares. Revisa siempre la legibilidad, los márgenes y los derechos antes de publicar. El exportador comprueba duración, dimensiones, códec, presencia del audio solicitado y decodificación completa. También puedes repetir `brilliant studio check ruta.mp4`. Se genera un nombre distinto por exportación.
+Each pipe separates scenes. Long text wraps at 96 characters. The `guide` field suggests a structure for each of the ten formats. In `studio.json`, edit text, integer duration from 1 to 120 seconds, `fps` (24, 25, 30, or 60), and even dimensions. Always check legibility, margins, and rights before publishing. The exporter checks duration, dimensions, codec, requested audio presence, and full decoding. You can also re-run `brilliant studio check path.mp4`. A distinct filename is generated per export.
 
 ```sh
-brilliant studio import taller plano.mp4 --scene 2
-brilliant studio import taller foto.jpg --scene 3
-brilliant studio import taller locucion.wav
-brilliant studio import taller texto.srt
-brilliant studio render taller
+brilliant studio import workshop shot.mp4 --scene 2
+brilliant studio import workshop photo.jpg --scene 3
+brilliant studio import workshop voiceover.wav
+brilliant studio import workshop captions.srt
+brilliant studio render workshop
 ```
 
-El encuadre llena la escena y recorta bordes. Los vídeos se repiten o truncan, sin audio original. El texto se superpone a la imagen. La única pista de audio empieza en cero, pasa por filtro de graves y normalización dinámica, y se rellena o corta al final. Para usar música propia o con licencia mezcla antes la pista con la narración. Las importaciones copian archivos sin sobrescribir y actualizan el manifiesto. Los SRT se incrustan en el vídeo.
+Framing fills the scene and crops edges. Videos loop or trim without original audio. Text overlays the image. The single audio track starts at zero, passes through a high-pass filter and dynamic normalization, and pads or trims at the end. To use your own or licensed music, mix the track with narration beforehand. Imports copy files without overwriting and update the manifest. SRT files are burned into the video.
 
-Usa `brilliant --approve studio voice taller` para narrar el texto mediante System.Speech en Windows, say en macOS o espeak-ng en Linux. Ajusta la duración manualmente al ritmo de lectura. No se clonan voces. Para transcribir instala la CLI de [Whisper](https://github.com/openai/whisper) en un entorno compatible, por ejemplo con `uv tool install openai-whisper`. Ejecuta `brilliant --approve studio transcribe taller locucion.wav --model base` sobre el archivo importado. El primer uso descarga pesos. Revisa errores y solapamientos antes de renderizar.
+Run `brilliant --approve studio voice workshop` to synthesize narration using `System.Speech` on Windows, `say` on macOS, or `espeak-ng` on Linux. Adjust duration manually to match reading pace. Voices are not cloned. For transcription, install the [Whisper](https://github.com/openai/whisper) CLI in a compatible environment, for example with `uv tool install openai-whisper`, then run `brilliant --approve studio transcribe workshop voiceover.wav --model base` on the imported file. First use downloads weights. Check for errors and overlaps before rendering.
 
-## Composición animada
+## Animated Composition
 
-Con Node y npm, revisa primero la [licencia de Remotion](https://www.remotion.dev/docs/license) y comprueba tu elegibilidad. El flujo base con FFmpeg funciona sin Remotion. El comando setup ejecuta npm ci con bloqueo de versiones y scripts de instalación deshabilitados en una caché propia. Para reparar, repite setup. Para retirar estos módulos elimina únicamente la caché indicada por doctor. El primer render puede descargar Chromium. Para aprovechar un navegador instalado define BRILLIANT_CHROME con su ruta absoluta.
+With Node and npm, review the [Remotion license](https://www.remotion.dev/docs/license) first and check your eligibility. The base FFmpeg workflow works without Remotion. `setup` runs `npm ci` with locked versions and install scripts disabled in a dedicated cache. To repair, re-run `setup`. To remove those modules, delete only the cache reported by `doctor`. The first render may download Chromium; to reuse an installed browser, set `BRILLIANT_CHROME` to its absolute path.
 
 ```sh
 brilliant --approve studio setup
-brilliant --approve studio render taller --engine remotion
+brilliant --approve studio render workshop --engine remotion
 ```
 
-Remotion anima títulos, geometría y progreso. Las escenas con archivos propios reemplazan las tarjetas animadas y conservan texto estático. Para una serie, guarda un guion por episodio y crea carpetas nuevas en un bucle de tu shell. El modo data ofrece una guía narrativa para las cifras, importa gráficas calculadas por separado.
+Remotion animates titles, geometry, and progress. Scenes with custom files replace animated cards and keep static text. For a series, keep one script per episode and create new folders in a shell loop. The `data` mode provides a narrative guide for figures; import charts rendered separately.
 
-## Material generado y herramientas externas
+## Generated Material and External Tools
 
-En ComfyUI revisa un flujo de [texto o imagen a vídeo](https://docs.comfy.org/tutorials/video/hunyuan/hunyuan-video), instala los pesos adecuados a tu GPU y sus licencias, y prueba el flujo. También se admiten grafos de vídeo a vídeo cuando el modelo y los nodos instalados lo permiten. Entradas y modelos deben existir en el servidor. Exporta en formato API, inspecciona los nodos, confirma que puedes compartir los datos y revisa costes.
+In ComfyUI, review a [text- or image-to-video](https://docs.comfy.org/tutorials/video/hunyuan/hunyuan-video) workflow, install weights suited to your GPU and their licenses, and test the workflow. Video-to-video graphs are also supported when the model and installed nodes allow it. Inputs and models must exist on the server. Export in API format, inspect the nodes, confirm you can share the data, and check costs.
 
 ```sh
 brilliant --approve studio generate workflow_api.json --port 8188
 brilliant --approve studio generate workflow_api.json --cloud
 ```
 
-La primera variante solicita una tarea local a 127.0.0.1, la segunda usa COMFY_CLOUD_API_KEY en el entorno y puede generar cargos. [Comfy Cloud](https://docs.comfy.org/development/cloud/api-reference) recibe el grafo completo. El identificador confirma el envío. Revisa el resultado en ComfyUI, descarga el archivo y usa studio import. Se pueden incorporar vídeos generados fuera del sistema sin configurar ComfyUI.
+The first variant submits a local job to `127.0.0.1`; the second uses `COMFY_CLOUD_API_KEY` from the environment and may incur charges. [Comfy Cloud](https://docs.comfy.org/development/cloud/api-reference) receives the full graph. The returned ID confirms submission. Inspect the result in ComfyUI, download the file, and run `studio import`. Externally generated videos can be imported without configuring ComfyUI.
 
-Para MoviePy y Manim prepara Python 3.13 en un entorno independiente y apunta BRILLIANT_MEDIA_PYTHON a su ejecutable.
+For MoviePy and Manim, prepare Python 3.13 in a separate environment and point `BRILLIANT_MEDIA_PYTHON` to its executable:
 
 ```sh
 uv venv --python 3.13 .media
 uv pip install --python .media moviepy==2.2.1 manim==0.19.0
 ```
 
-Usa `$env:BRILLIANT_MEDIA_PYTHON=(Resolve-Path .media/Scripts/python.exe).Path` en PowerShell o `export BRILLIANT_MEDIA_PYTHON="$PWD/.media/bin/python"` en Bash. En Linux, Manim puede requerir Cairo, Pango y FFmpeg del sistema.
+Use `$env:BRILLIANT_MEDIA_PYTHON=(Resolve-Path .media/Scripts/python.exe).Path` in PowerShell or `export BRILLIANT_MEDIA_PYTHON="$PWD/.media/bin/python"` in Bash. On Linux, Manim may require system Cairo, Pango, and FFmpeg.
 
-Ejecuta únicamente scripts revisados y proyectos de confianza. El directorio temporal y la reducción de variables de entorno **no aíslan la cuenta del usuario**. Los scripts Python se ejecutan con sus privilegios. Usa una máquina aislada para archivos de terceros.
+Run only reviewed scripts and trusted projects. Temporary directories and trimmed environment variables **do not isolate the user account**. Python scripts execute with your account privileges. Use an isolated machine for third-party files.
 
 ```sh
-brilliant --approve studio produce taller moviepy montaje.py --scene 1
-brilliant --approve studio produce taller manim diagrama.py --scene 2
-brilliant --approve studio produce taller blender escena.blend --scene 3
-brilliant --approve studio produce taller motion-canvas fotogramas --scene 1
+brilliant --approve studio produce workshop moviepy edit.py --scene 1
+brilliant --approve studio produce workshop manim diagram.py --scene 2
+brilliant --approve studio produce workshop blender scene.blend --scene 3
+brilliant --approve studio produce workshop motion-canvas frames --scene 1
 ```
 
-- MoviePy recibe un script autocontenido que debe escribir clip.mp4 con H.264 en el directorio de trabajo.
-- Manim debe definir una subclase de Scene llamada BrilliantScene. Se renderiza en calidad media.
-- Blender debe estar en PATH. Se desactiva la ejecución automática y se exporta la animación como PNG. Iguala los fps del proyecto.
-- [Motion Canvas](https://motioncanvas.io/docs/rendering/) se conecta mediante su exportador de secuencias PNG. Elige una carpeta con fotogramas numerados consecutivamente. Brilliant codifica la secuencia a los fps de la producción. No controla el editor.
+- MoviePy receives a self-contained script that must write `clip.mp4` with H.264 in the working directory.
+- Manim must define a `Scene` subclass named `BrilliantScene`. It renders at medium quality.
+- Blender must be on `PATH`. Auto-execution is disabled and animation is exported as PNG. Match the project's `fps`.
+- [Motion Canvas](https://motioncanvas.io/docs/rendering/) connects via its PNG image-sequence exporter. Point it to a folder with sequentially numbered frames; Brilliant encodes the sequence at the production fps and does not control the editor.
 
-## Seguimiento y referencias
+## Tracking and References
 
-`brilliant studio stats metricas.csv` suma views, likes y shares y calcula interacciones por vista. Importa los conteos desde la plataforma y usa el mismo intervalo en las comparaciones. La publicación y la descarga de analíticas son manuales.
+`brilliant studio stats metrics.csv` sums views, likes, and shares and computes engagement per view. Import counts from the platform and use the same interval for comparisons. Publishing and analytics retrieval are manual.
 
-Fuentes técnicas consultadas el 27 de diciembre de 2026, además de los enlaces anteriores, [filtros FFmpeg](https://ffmpeg.org/ffmpeg-filters.html), [CLI Remotion](https://www.remotion.dev/docs/cli/render), [MoviePy](https://zulko.github.io/moviepy/) y [Manim](https://docs.manim.community/en/stable/tutorials/output_and_config.html).
+Technical sources consulted on December 27, 2026, in addition to the links above: [FFmpeg filters](https://ffmpeg.org/ffmpeg-filters.html), [Remotion CLI](https://www.remotion.dev/docs/cli/render), [MoviePy](https://zulko.github.io/moviepy/), and [Manim](https://docs.manim.community/en/stable/tutorials/output_and_config.html).

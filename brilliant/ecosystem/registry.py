@@ -298,30 +298,30 @@ def tools(a: argparse.Namespace) -> object:
     name = ident(a.name)
     if a.action == "register" or name in custom:
         if name in TOOLS:
-            raise ValueError("Nombre reservado")
+            raise ValueError("Reserved name")
         if a.action == "inspect":
             return {"name": name, "path": custom[name], "mode": "inventory only"}
         approval(a)
         if a.action == "register":
             path = a.path.resolve(strict=True)
             if not path.is_file() or name in custom:
-                raise ValueError("Ruta inválida o nombre ocupado")
+                raise ValueError("Invalid path or name already in use")
             custom[name] = str(path)
         elif a.action == "remove":
             del custom[name]
         else:
-            raise ValueError("Gestión manual para registros externos")
+            raise ValueError("Manual management for external records")
         replace(safe(a.home, "tools.json"), json.dumps(custom).encode())
         return custom
     if name not in TOOLS:
-        raise ValueError(f"Herramienta desconocida {name}")
+        raise ValueError(f"Unknown tool {name}")
     spec = manifest(name)
     if a.action == "inspect":
         return spec
     approval(a)
     argv = spec[a.action]
     if not argv or not (manager := locate(argv[0])):
-        raise ValueError("Instala el gestor o consulta " + spec["source"])
+        raise ValueError("Install the package manager or check " + spec["source"])
     with tempfile.TemporaryDirectory() as cwd:
         r = subprocess.run(
             [manager, *argv[1:]],

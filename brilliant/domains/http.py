@@ -19,10 +19,10 @@ def request(
         or "\\" in url
         or any(c.isspace() for c in url)
     ):
-        raise ValueError("URL inválida. No se admiten credenciales ni fragmentos.")
+        raise ValueError("Invalid URL. Credentials and fragments are not allowed.")
     loopback = local and host in {"127.0.0.1", "::1"}
     if target.scheme != "https" and not (loopback and target.scheme == "http"):
-        raise ValueError("Se requiere HTTPS salvo webhooks en bucle local.")
+        raise ValueError("HTTPS is required except for loopback webhooks.")
     port = target.port or (443 if target.scheme == "https" else 80)
     path = target.path or "/"
     if target.query:
@@ -32,7 +32,7 @@ def request(
         for _, _, _, _, endpoint in addresses:
             ip = ipaddress.ip_address(endpoint[0])
             if not loopback and (not ip.is_global or ip.is_multicast or ip.is_reserved):
-                raise ValueError("Destino privado o reservado bloqueado.")
+                raise ValueError("Private or reserved destination blocked.")
         conn = http.client.HTTPConnection(host, port, timeout=15)
         try:
             for _, _, _, _, endpoint in addresses:
@@ -62,17 +62,17 @@ def request(
             response = conn.getresponse()
             if not 200 <= response.status < 300:
                 raise ValueError(
-                    f"HTTP {response.status}. Usa la URL final y revisa la configuración."
+                    f"HTTP {response.status}. Use the final URL and check configuration."
                 )
             if body is not None:
                 return b"", str(response.status)
             data = response.read(limit + 1)
             if len(data) > limit:
-                raise ValueError("La respuesta supera el límite permitido.")
+                raise ValueError("Response exceeds allowed limit.")
             return data, response.headers.get_content_type()
         finally:
             conn.close()
     except (OSError, http.client.HTTPException, UnicodeError):
         raise ValueError(
-            "No se pudo conectar. Verifica DNS, TLS y disponibilidad del servicio."
+            "Could not connect. Check DNS, TLS, and service availability."
         ) from None

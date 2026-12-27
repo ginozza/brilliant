@@ -33,16 +33,16 @@ LOCAL_INPUT = [
     "mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,mp3,wav,aiff,flac,aac,png_pipe,jpeg_pipe,webp_pipe,image2,mjpeg",
 ]
 FORMATS = {
-    "tiktok": (1080, 1920, "Gancho · Demo · Acción"),
-    "reels": (1080, 1920, "Antes · Cambio · Resultado"),
-    "shorts": (1080, 1920, "Pregunta · Evidencia · Respuesta"),
-    "education": (1920, 1080, "Objetivo · Ejemplo · Práctica"),
-    "ad": (1080, 1080, "Problema · Beneficio · Oferta"),
-    "explainer": (1920, 1080, "Contexto · Mecanismo · Utilidad"),
-    "cinematic": (1920, 804, "Lugar · Tensión · Desenlace"),
-    "motion": (1920, 1080, "Forma · Transformación · Marca"),
-    "data": (1920, 1080, "Fuente · Métrica · Interpretación"),
-    "series": (1080, 1920, "Recapitulación · Episodio · Avance"),
+    "tiktok": (1080, 1920, "Hook · Demo · Action"),
+    "reels": (1080, 1920, "Before · Change · Result"),
+    "shorts": (1080, 1920, "Question · Evidence · Answer"),
+    "education": (1920, 1080, "Goal · Example · Practice"),
+    "ad": (1080, 1080, "Problem · Benefit · Offer"),
+    "explainer": (1920, 1080, "Context · Mechanism · Value"),
+    "cinematic": (1920, 804, "Setting · Tension · Resolution"),
+    "motion": (1920, 1080, "Form · Transformation · Brand"),
+    "data": (1920, 1080, "Source · Metric · Interpretation"),
+    "series": (1080, 1920, "Recap · Episode · Preview"),
 }
 
 

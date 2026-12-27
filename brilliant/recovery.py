@@ -17,9 +17,9 @@ from .core import approval, check, linked, read, validate
 
 def cipher(salt):
     password = os.getenv("BRILLIANT_PASSPHRASE") or getpass.getpass(
-        "Frase de respaldo: "
+        "Backup passphrase: "
     )
-    check(len(password) >= 12, "Usa al menos 12 caracteres")
+    check(len(password) >= 12, "Use at least 12 characters")
     return AESGCM(
         Scrypt(salt=salt, length=32, n=2**15, r=8, p=1).derive(password.encode())
     )
@@ -28,20 +28,20 @@ def cipher(salt):
 def create(home: Path, file: Path):
     check(
         not file.resolve().is_relative_to(home),
-        "Guarda la copia fuera de BRILLIANT_HOME",
+        "Save backup outside BRILLIANT_HOME",
     )
     validate(home, read(home))
     entries = {}
     total = 0
     for f in home.rglob("*"):
-        check(not linked(f), "No se respaldan enlaces")
+        check(not linked(f), "Symlinks cannot be backed up")
         if f.is_dir():
             continue
-        check(f.is_file(), "Solo archivos ordinarios")
+        check(f.is_file(), "Regular files only")
         total += f.stat().st_size
         check(
             total <= 128 * 1024**2,
-            "Límite de copia de 128 MiB. Guarda los medios fuera del directorio privado.",
+            "128 MiB backup limit. Store media outside the private directory.",
         )
         entries[f.relative_to(home).as_posix()] = base64.b64encode(
             f.read_bytes()
@@ -60,7 +60,7 @@ def create(home: Path, file: Path):
 
 
 def retire(home: Path):
-    check((home / "state.json").is_file(), "Directorio sin inicializar")
+    check((home / "state.json").is_file(), "Uninitialized directory")
     read(home)
     old = home.with_name(home.name + ".previous-" + uuid.uuid4().hex)
     home.rename(old)
@@ -70,13 +70,13 @@ def retire(home: Path):
 def restore(a):
     approval(a)
     file = Path(a.file)
-    check(file.stat().st_size <= 200 * 1024**2, "Archivo demasiado grande")
+    check(file.stat().st_size <= 200 * 1024**2, "File too large")
     b = file.read_bytes()
-    check(b[:4] == b"BRL1", "Formato desconocido")
+    check(b[:4] == b"BRL1", "Unknown format")
     try:
         data = json.loads(cipher(b[4:20]).decrypt(b[20:32], b[32:], b"BRL1"))
     except InvalidTag:
-        raise ValueError("Copia alterada o frase incorrecta") from None
+        raise ValueError("Tampered backup or wrong passphrase") from None
     home = a.home
     stage = home.with_name(home.name + ".restore-" + uuid.uuid4().hex)
     stage.mkdir(mode=0o700)
@@ -91,10 +91,10 @@ def restore(a):
                     and not set(x) & set("\\:\0")
                     for x in key.split("/")
                 ),
-                "Ruta inválida",
+                "Invalid path",
             )
             p = stage / key
-            check(p.resolve().is_relative_to(stage), "Ruta externa")
+            check(p.resolve().is_relative_to(stage), "External path")
             p.parent.mkdir(parents=True, exist_ok=True)
             with p.open("xb") as out:
                 out.write(base64.b64decode(val, validate=True))

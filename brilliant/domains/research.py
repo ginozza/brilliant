@@ -60,29 +60,29 @@ def extract(data: bytes, kind: str) -> str:
             from pypdf import PdfReader
             from pypdf.errors import PyPdfError
         except ImportError:
-            raise ValueError("Instala pypdf mediante uv sync.") from None
+            raise ValueError("Install pypdf via uv sync.") from None
 
         try:
             pdf = PdfReader(io.BytesIO(data))
             if len(pdf.pages) > 300:
-                raise ValueError("Divide el PDF en bloques de 300 páginas.")
+                raise ValueError("Split the PDF into 300-page chunks.")
             result = []
             length = 0
             for number, page in enumerate(pdf.pages, 1):
                 body = page.extract_text() or ""
                 length += len(body)
                 if length > 2_000_000:
-                    raise ValueError("Divide el documento en archivos menores.")
+                    raise ValueError("Split the document into smaller files.")
                 if body.strip():
                     result.append(f"[p. {number}] " + body)
             if not result:
                 raise ValueError(
-                    "PDF sin texto extraíble. Aplica OCR antes de importar."
+                    "PDF has no extractable text. Run OCR before importing."
                 )
             return "\n".join(result)
         except (PyPdfError, RuntimeError, OSError, KeyError, IndexError, TypeError):
             raise ValueError(
-                "No se pudo leer el PDF. Revisa cifrado e integridad."
+                "Could not read PDF. Check encryption and integrity."
             ) from None
     text = data.decode("utf-8-sig")
     if kind == "text/html":
@@ -104,7 +104,7 @@ def papers(args: Namespace) -> dict:
     for record in json.loads(data)["message"]["items"]:
         results.append(
             {
-                "title": next(iter(record.get("title", [])), "Sin título"),
+                "title": next(iter(record.get("title", [])), "Untitled"),
                 "doi": record.get("DOI"),
                 "url": record.get("URL"),
                 "authors": [
@@ -123,12 +123,12 @@ def ingest(db: sqlite3.Connection, args: Namespace) -> dict:
         kind = "text/plain"
     elif args.operation == "web":
         if urlsplit(args.url).query:
-            raise ValueError("Usa un enlace permanente sin parámetros ni credenciales.")
+            raise ValueError("Use a permanent link without query parameters or credentials.")
         origin = args.url
         data, kind = request(origin)
         if kind not in {"text/html", "text/plain", "text/markdown"}:
             raise ValueError(
-                "Para PDF descarga y revisa el documento antes de importarlo."
+                "For PDFs, download and inspect the document before importing."
             )
     else:
         path = Path(args.file)
@@ -141,12 +141,12 @@ def ingest(db: sqlite3.Connection, args: Namespace) -> dict:
         parsed = urlsplit(origin)
         if parsed.username is not None or parsed.query or parsed.fragment:
             raise ValueError(
-                "Usa una referencia sin credenciales, parámetros ni fragmentos."
+                "Use a reference without credentials, query parameters, or fragments."
             )
     digest = hashlib.sha256(data).hexdigest()
     body = extract(data, kind)
     if len(body) > 2_000_000:
-        raise ValueError("El documento supera los dos millones de caracteres.")
+        raise ValueError("Document exceeds two million characters.")
     db.execute(
         "INSERT OR IGNORE INTO sources(title,origin,accessed,digest,content) VALUES(?,?,?,?,?)",
         (required(args.title), origin, now(), digest, body),
@@ -170,7 +170,7 @@ def stats(args: Namespace) -> dict:
         raw = row[args.column].strip()
         if not re.fullmatch(r"-?\d{1,14}(?:\.\d{1,8})?", raw):
             raise ValueError(
-                "Se requiere una columna numérica completa con punto decimal."
+                "A complete numeric column with a decimal point is required."
             )
         values.append(Decimal(raw))
     values.sort()
@@ -198,11 +198,11 @@ def review(db: sqlite3.Connection, args: Namespace) -> dict:
     ]
     report = {"references": sources}
     sections = [
-        ("verified", "Hechos verificados por el usuario"),
-        ("interpretation", "Interpretaciones"),
-        ("question", "Preguntas pendientes"),
+        ("verified", "User-verified facts"),
+        ("interpretation", "Interpretations"),
+        ("question", "Open questions"),
     ]
-    lines = ["Revisión de literatura · " + args.space, now()]
+    lines = ["Literature review · " + args.space, now()]
     for kind, title in sections:
         lines += ["", title]
         notes = [
@@ -215,12 +215,12 @@ def review(db: sqlite3.Connection, args: Namespace) -> dict:
         report[kind] = notes
         for note in notes:
             lines.append(f"{note['body']} [{note['source']}, {note['locator']}]")
-    lines += ["", "Referencias"]
+    lines += ["", "References"]
     for r in sources:
         lines.append(
             f"[{r['id']}] {r['title']} · {r['origin']} · {r['accessed']} · SHA256 {r['digest']}"
         )
-        lines.append("Evaluación del usuario · " + (r["assessment"] or "pendiente"))
+        lines.append("User assessment · " + (r["assessment"] or "pending"))
     if args.out:
         with Path(args.out).open("x", encoding="utf-8") as f:
             f.write("\n".join(lines) + "\n")
@@ -249,7 +249,7 @@ def handle(args: Namespace) -> dict | list:
                 ).fetchone()
                 if not record or not record[0]:
                     raise ValueError(
-                        "Evalúa la fuente con assess antes de etiquetar un hecho como verificado."
+                        "Assess the source before labeling a fact as verified."
                     )
             db.execute(
                 "INSERT INTO notes(source,kind,body,locator) VALUES(?,?,?,?)",
@@ -293,17 +293,17 @@ def register(group):
     command(
         group,
         "cite",
-        "Registrar cita bibliográfica y resumen propio",
+        "Record bibliographic citation and own summary",
         handle,
         "origin",
         "title",
         "abstract",
     )
-    command(group, "papers", "Buscar metadatos en Crossref", papers, "query")
+    command(group, "papers", "Search Crossref metadata", papers, "query")
     command(
         group,
         "web",
-        "Guardar texto de una página HTTPS pública",
+        "Save text from a public HTTPS page",
         handle,
         "url",
         "title",
@@ -311,17 +311,17 @@ def register(group):
     command(
         group,
         "import",
-        "Indexar PDF, HTML o texto UTF-8",
+        "Index PDF, HTML, or UTF-8 text",
         handle,
         "file",
         "title",
         "--origin",
     )
-    command(group, "find", "Buscar fragmentos de fuentes locales", handle, "query")
+    command(group, "find", "Search snippets in local sources", handle, "query")
     command(
         group,
         "assess",
-        "Evaluar autoridad, método y limitaciones",
+        "Assess authority, method, and limitations",
         handle,
         "source",
         "assessment",
@@ -329,7 +329,7 @@ def register(group):
     command(
         group,
         "note",
-        "Añadir nota con localizador",
+        "Add note with locator",
         handle,
         "source",
         ("kind", {"choices": ["verified", "interpretation", "question"]}),
@@ -337,7 +337,7 @@ def register(group):
         "text",
     )
     command(
-        group, "link", "Conectar dos fuentes", handle, "source", "other", "relation"
+        group, "link", "Connect two sources", handle, "source", "other", "relation"
     )
     command(group, "graph", "Exportar nodos y relaciones", handle)
     command(

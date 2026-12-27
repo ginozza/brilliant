@@ -1,24 +1,24 @@
-# Especialistas e inferencia
+# Specialists and Inference
 
-## Ruta local sin cuenta
+## Local Account-Free Path
 
-El modelo de referencia es [Qwen2.5 0.5B Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF), cuantización Q4_K_M. Ejecuta `uv run brilliant models status` para revisar la copia local. En otra máquina, tras inicializar, usa `uv run brilliant --approve models fetch` para descargar 491400032 bytes y comprobar SHA-256. Se conserva bajo ~/.cache/brilliant, separado de las copias de datos. Para retirarlo elimina solo el archivo indicado por models status. Puedes sustituirlo por un archivo de confianza con BRILLIANT_GGUF.
+The reference model is [Qwen2.5 0.5B Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) (Q4_K_M quantization). Run `uv run brilliant models status` to check the local copy. On another machine, after initializing, run `uv run brilliant --approve models fetch` to download 491,400,032 bytes and verify its SHA-256 checksum. It is stored under `~/.cache/brilliant`, separate from data backups. To remove it, delete only the file reported by `models status`. You can replace it with a trusted file via `BRILLIANT_GGUF`.
 
-Desde el repositorio ejecuta `.\ai.ps1 --approve workflows run review --project taller --brief "Revisar contrato" --infer` en PowerShell o `sh ai.sh --approve workflows run review --project taller --brief "Revisar contrato" --infer` en Unix. Los lanzadores usan uv, Python 3.12, el proyecto editable y llama-cpp-python 0.3.16 en un entorno independiente. El primer uso puede requerir compilador C++, CMake y varios minutos. En Windows se usaron herramientas de compilación Visual Studio. El modelo es pequeño y comete errores incluso de cálculo sencillo. Usa los comandos deterministas para cifras y revisa todas las respuestas. El lanzador establece BRILLIANT_MODEL=gguf solo durante esa llamada. Un agente registrado con modelo propio usa ese valor explícito.
+From the repository, run `.\ai.ps1 --approve workflows run review --project workshop --brief "Review contract" --infer` in PowerShell, or `sh ai.sh --approve workflows run review --project workshop --brief "Review contract" --infer` on Unix. The launchers use `uv`, Python 3.12, the editable project, and `llama-cpp-python` 0.3.16 in a separate environment. First-time setup may require a C++ compiler, CMake, and several minutes. On Windows, Visual Studio Build Tools were used. The model is small and makes errors even on simple arithmetic. Use deterministic commands for numbers and review all responses. The launcher sets `BRILLIANT_MODEL=gguf` only for that invocation. A registered agent with its own `model` uses that explicit value.
 
-## Otros modelos
+## Other Models
 
-Usa `brilliant agents list` y `brilliant agents inspect software-architect`. Para ampliar el catálogo ejecuta `brilliant agents register tutor examples/agent.json`. El agente hereda restricciones y procedimientos del perfil. Puedes indicar model en el JSON. Retíralo con `brilliant --approve agents remove tutor`.
+Use `brilliant agents list` and `brilliant agents inspect software-architect`. To extend the catalog, run `brilliant agents register tutor examples/agent.json`. The agent inherits restrictions and procedures from its profile. You can specify `model` in the JSON. Remove it with `brilliant --approve agents remove tutor`.
 
-Con Ollama iniciado y un modelo local instalado, sustituye NOMBRE por el identificador de `ollama list`.
+With Ollama running and a local model installed, replace `NAME` with the identifier from `ollama list`:
 
 ```sh
 brilliant --approve integrations test ollama
-brilliant config set model NOMBRE
-brilliant --approve agents ask software-architect --project taller --brief "Revisa el contrato de migración" --infer
-brilliant --approve workflows run review --project taller --brief "Revisar esta propuesta de migración" --infer
+brilliant config set model NAME
+brilliant --approve agents ask software-architect --project workshop --brief "Review the migration contract" --infer
+brilliant --approve workflows run review --project workshop --brief "Review this migration proposal" --infer
 ```
 
-Se usa [Ollama generate](https://docs.ollama.com/api/generate) en 127.0.0.1 puerto 11434. Revisa si el modelo elegido remite peticiones a la nube. Para un servidor local compatible con chat completions en 127.0.0.1 puerto 18081 usa `brilliant config set model llama:NOMBRE`. Para inferencia en proceso con llama-cpp-python y pesos GGUF locales usa `brilliant config set model gguf`, configura BRILLIANT_GGUF con la ruta del modelo y sigue la [guía de evaluación](../benchmarking/README.md). Los pesos y dependencias nativas son opcionales.
+This uses [Ollama generate](https://docs.ollama.com/api/generate) on `127.0.0.1` port `11434`. Check whether the chosen model forwards requests to the cloud. For a local OpenAI-compatible chat completions server on `127.0.0.1` port `18081`, run `brilliant config set model llama:NAME`. For in-process inference with `llama-cpp-python` and local GGUF weights, run `brilliant config set model gguf`, set `BRILLIANT_GGUF` to the model path, and follow the [benchmarking guide](../benchmarking/README.md). Weights and native dependencies are optional.
 
-Sin --infer se produce una guía. Con inferencia las respuestas quedan en el informe local. El siguiente especialista recibe los últimos 1800 caracteres de la respuesta anterior. La lista de herramientas en un agente es descriptiva. No recibe terminal, archivos privados, permisos para publicar ni acceso al libro financiero. Los adaptadores de clientes son independientes de esta ruta de inferencia.
+Without `--infer`, a workflow guide is generated. With inference, responses are saved in the local report. The next specialist receives the last 1,800 characters of the previous response. The tools list on an agent is descriptive; it receives no terminal, private files, publishing permissions, or access to the financial ledger. Client adapters are independent of this inference path.

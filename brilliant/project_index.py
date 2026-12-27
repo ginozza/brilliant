@@ -71,13 +71,13 @@ def root_for(cwd):
 
 def folder(root):
     root = Path(root).resolve(strict=True)
-    check(root_for(root) == root, "Se requiere una raíz de proyecto habilitada")
+    check(root_for(root) == root, "An enabled project root is required")
     identity = json.dumps(
         [os.path.normcase(str(root)), root.stat().st_dev, root.stat().st_ino, REV, "v1"]
     )
     dest = CACHE / hashlib.sha256(identity.encode()).hexdigest()
     dest.mkdir(parents=True, mode=0o700, exist_ok=True)
-    check(not linked(dest), "Índice redirigido")
+    check(not linked(dest), "Redirected index")
     return dest
 
 

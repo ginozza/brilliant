@@ -1,3 +1,3 @@
-# Contribuir
+# Contributing
 
-Ejecuta `uv sync --locked`, `uv run pytest` y `uv run ruff check --select E9,F,I brilliant tests benchmarks`. Añade regresiones con directorios temporales, documenta cada opción y revisa licencias. No envíes información personal. Las pruebas de red, vídeo pesado y servicios externos requieren entornos explícitos. Para actualizar una dependencia modifica pyproject.toml, regenera uv.lock con uv lock y revisa el diff y las auditorías.
+Run `uv sync --locked`, `uv run pytest`, and `uv run ruff check --select E9,F,I brilliant tests benchmarks`. Add regression tests using temporary directories, document every option, and review licenses. Never commit personal data. Network, heavy video, and external-service tests require explicit environments. To update a dependency, edit `pyproject.toml`, regenerate `uv.lock` with `uv lock`, and review the diff and security audits.

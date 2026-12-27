@@ -56,7 +56,7 @@ GUIDES = (
     "backup-and-restore",
 )
 STOP = set(
-    "para como con por una del que las los sobre quiero necesito hacer usar crea crear haz dame como puedo esta este proyecto brilliant the and for from with what how this you please use".split()
+    "para como con por una del que las los sobre quiero necesito hacer usar crea crear haz dame como puedo esta este proyecto brilliant the and for from with what how this you please use or do not".split()
 )
 
 
@@ -103,7 +103,7 @@ def passages():
 def recall(home: Path, query: str) -> str:
     """Build an in-memory FTS index. No requests, prompts or indexes on disk."""
     terms = list(dict.fromkeys(words(query[:600])))[:24]
-    check(terms, "Describe el objetivo con palabras clave")
+    check(terms, "Describe the goal with keywords")
     state = read(home)
     profiles, agents, flows = catalog(empty())
     allowed = set(state["installed"])
@@ -180,15 +180,15 @@ def recall(home: Path, query: str) -> str:
         tools = profiles[profile]["tools"]
         if tools:
             lines.append(
-                "Herramientas candidatas (comprobar disponibilidad): "
+                "Candidate tools (check availability): "
                 + ", ".join(tools[:5])
             )
-        lines.append("Fuente: brilliant/catalog.toml · " + profile)
+        lines.append("Source: brilliant/catalog.toml · " + profile)
     if doc and not (hit or match):
         ref, body = doc
         lines.append(ref + " · " + body.replace("\x60", "").strip()[:350])
     return (
-        "\n".join(lines)[:1200] or "Sin coincidencias. Sigue las reglas del proyecto."
+        "\n".join(lines)[:1200] or "No matches. Follow the project rules."
     )
 
 
@@ -197,7 +197,7 @@ def focus(root: Path, query: str) -> str:
     from .work import repo_map
 
     terms = set(words(query))
-    check(terms, "Indica términos o símbolos para ubicar")
+    check(terms, "Provide terms or symbols to locate")
     ranked = []
     for file, symbols in repo_map(root).items():
         hits = [s for s in symbols if terms.intersection(words(s))]
@@ -206,23 +206,23 @@ def focus(root: Path, query: str) -> str:
             ranked.append((-score, file, hits or symbols))
     return (
         "\n".join(f"{f}  {', '.join(s[:6])}" for _, f, s in sorted(ranked)[:8])[:1100]
-        or "Sin coincidencias en el mapa parcial. Usa búsqueda dirigida."
+        or "No matches in the partial map. Use targeted search."
     )
 
 
 def detail(home: Path, name: str, section: int = 1) -> str:
-    check(1 <= section <= 100, "Sección fuera de rango")
+    check(1 <= section <= 100, "Section out of range")
     state = read(home)
     key = ident(name)
     # Only built-in, installed skills are exposed across unrelated clients.
     check(
         key in catalog(empty())[0] and key in state["installed"],
-        "Skill compartida no disponible",
+        "Shared skill not available",
     )
     verify(home, key)
     body = (home / "skills" / key / "SKILL.md").read_text("utf8")
     offset = (section - 1) * 1200
-    check(offset < len(body), "No hay más secciones")
+    check(offset < len(body), "No more sections")
     return (
         f"{key}/SKILL.md · {section}/{(len(body) + 1199) // 1200}\n"
         + body[offset : offset + 1200]

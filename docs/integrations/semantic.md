@@ -1,22 +1,22 @@
-# Recuperación semántica y selección automática · 0.3.0
+# Semantic Retrieval and Auto-Selection · 0.3.0
 
-Desde 0.4.0 existe además un [índice privado por proyecto](../projects/vector-index.md) separado del catálogo descrito aquí.
+Since 0.4.0 there is also a [private per-project index](../projects/vector-index.md) separate from the catalog described here.
 
-Brilliant combina SQLite FTS5 con el modelo [multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small/tree/614241f622f53c4eeff9890bdc4f31cfecc418b3/onnx) cuantizado. Se verifican SHA-256 del tokenizador y los pesos. El índice local de 45 vectores de 384 dimensiones representa los flujos, su perfil, objetivos, vocabulario y especialistas. No indexa el código ni los archivos privados de cada proyecto. El servidor comparte ese catálogo entre proyectos y usa únicamente perfiles integrados instalados. Para navegar por código usa focus desde la carpeta correspondiente.
+Brilliant combines SQLite FTS5 with the quantized [multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small/tree/614241f622f53c4eeff9890bdc4f31cfecc418b3/onnx) model. SHA-256 checksums of the tokenizer and weights are verified. The local index of 45 384-dimensional vectors represents workflows, their profiles, objectives, vocabulary, and specialists. It does not index code or private files of individual projects. The server shares this catalog across projects and uses only installed built-in profiles. To navigate code, run `focus` from the corresponding directory.
 
-La consulta y los procedimientos se codifican con prefijos query y passage, media enmascarada y normalización L2. Si el resultado literal está a 0,009 o menos del mejor coseno se conserva el literal. Cuando falta un flujo literal se requiere un coseno mínimo de 0,82 para la ruta vectorial. El valor mostrado es la similitud, no una probabilidad de acierto. Ante un fallo de inferencia permanece la búsqueda léxica. La línea E5 + BM25 confirma la ruta híbrida. Son umbrales heurísticos. Una consulta ambigua sobre intención de compra se clasificó como presupuesto en una prueba.
+Queries and procedures are encoded with `query:` and `passage:` prefixes, masked mean pooling, and L2 normalization. If the literal BM25 match is within 0.009 of the top cosine similarity, the literal match is kept. When no literal workflow matches, a minimum cosine similarity of 0.82 is required for the vector path. The displayed value is similarity, not a probability of correctness. On an inference failure, lexical search remains active. The `E5 + BM25` line confirms the hybrid path. These are heuristic thresholds; an ambiguous query about purchase intent was classified as budget in one test.
 
-## Configuración y alcance
+## Configuration and Scope
 
-Los hooks pasan el principio del mensaje a la búsqueda local, con límite de 1200 caracteres y 192 tokens del codificador. Se recuperan los criterios de hasta dos agentes y los pasos de la habilidad verificada. El cliente los recibe como contexto y decide cómo aplicarlos. No se crean procesos de subagentes autónomos. Los datos del mensaje no se guardan en el índice. El cliente puede enviar el contexto recuperado al proveedor que ya utiliza. El registro ~/.brilliant/hook-events.jsonl contiene hora, cliente, estado, milisegundos y uso semántico. Los ensayos manuales del hook también generan eventos.
+Hooks pass the beginning of the prompt to local search, capped at 1,200 characters and 192 encoder tokens. Criteria for up to two agents and steps from the verified skill are retrieved. The client receives them as context and decides how to apply them. No autonomous subagent processes are spawned. Prompt text is not stored in the index. The client may send the retrieved context to its configured model provider. `~/.brilliant/hook-events.jsonl` logs timestamp, client, state, milliseconds, and semantic usage. Manual hook tests also generate events.
 
-- [Activar Brilliant en Codex](codex.md). El evento `UserPromptSubmit` de `~/.codex/hooks.json` requiere aprobación personal. La regla global solicita MCP como alternativa si falta el contexto automático.
-- [Claude Code](https://code.claude.com/docs/en/hooks) usa UserPromptSubmit en ~/.claude/settings.json. En dos directorios temporales se observó la inyección del contexto, agente y habilidad en la petición real del cliente a un receptor local de prueba. No se pidió una respuesta a un proveedor.
-- [Antigravity](https://antigravity.google/docs/hooks/?tab=ide) usa PreInvocation en ~/.gemini/config/hooks.json. Solo se inyecta cuando invocationNum es cero para evitar duplicados. La regla global sigue disponible. Hay que verificar con una sesión nueva del IDE.
+- [Enabling Brilliant in Codex](codex.md). The `UserPromptSubmit` event in `~/.codex/hooks.json` requires personal approval. The global rule requests MCP as a fallback if automatic context is missing.
+- [Claude Code](https://code.claude.com/docs/en/hooks) uses `UserPromptSubmit` in `~/.claude/settings.json`. In two temporary directories, context, agent, and skill injection was observed in the real client request to a local test receiver; no provider response was requested.
+- [Antigravity](https://antigravity.google/docs/hooks/?tab=ide) uses `PreInvocation` in `~/.gemini/config/hooks.json`. It injects only when `invocationNum` is zero to avoid duplicates. The global rule remains available. Verify with a new IDE session.
 
-## Reproducción y diagnóstico
+## Reproduction and Diagnostics
 
-En una instalación nueva sigue la [guía de integración](global.md). Tras preparar el entorno bridge y antes de probarlo, ejecuta desde PowerShell
+On a new installation, follow the [global integration guide](global.md). After preparing the bridge environment and before testing it, run in PowerShell:
 
 ```powershell
 $py = "$env:LOCALAPPDATA\Brilliant\bridge\Scripts\python.exe"
@@ -27,23 +27,23 @@ $py = "$env:LOCALAPPDATA\Brilliant\bridge\Scripts\python.exe"
 & $py -I scripts\check_hooks.py
 ```
 
-Repite la construcción del índice después de actualizar el catálogo. Sin --download solo usa pesos locales. Los archivos quedan en ~/.cache/brilliant/e5 y se reconstruyen en otra máquina. Las seis pruebas de check_hooks reproducen los eventos definidos en la configuración en dos carpetas por cliente. No prueban que la interfaz los invoque. Para comprobarlo inicia una conversación nueva en cada aplicación y escribe «Mi aplicación se cae al iniciarla». Después revisa los eventos recientes sin volver a ejecutar el ensayo.
+Rebuild the index after updating the catalog. Without `--download`, it uses local weights only. Files are stored in `~/.cache/brilliant/e5` and can be rebuilt on another machine. The six `check_hooks` tests replay configured events in two folders per client; they do not prove the UI invokes them. To verify end-to-end, start a new conversation in each app and type "My app crashes on startup", then inspect recent events without re-running the test:
 
 ```powershell
 Get-Content "$HOME\.brilliant\hook-events.jsonl" -Tail 5
 ```
 
-Busca el cliente correcto, la hora de la petición, state injected y semantic true. Un evento no acredita que el modelo haya seguido cada criterio. Una consulta irrelevante puede producir skip. Para retirar los hooks usa el identificador del respaldo de esta actualización con scripts/connect.py rollback, como indica la guía global.
+Check for the right client, request timestamp, `state` equal to `injected`, and `semantic` equal to `true`. An event does not prove the model followed every criterion. An unrelated query can produce `skip`. To remove hooks, use the backup ID from this update with `scripts/connect.py rollback`, as described in the global guide.
 
-## Verificación de activación en Windows
+## Activation Verification on Windows
 
-Desde la raíz de Brilliant ejecuta en PowerShell
+From the Brilliant root, run in PowerShell:
 
 ```powershell
 $py = "$env:LOCALAPPDATA\Brilliant\bridge\Scripts\python.exe"
 & $py -I scripts\verify_clients.py . D:\brilliant
 ```
 
-El diagnóstico pide hooks/list al servidor local de Codex en modo de lectura. Comprueba que el hook de usuario esté habilitado y sea de confianza. Para revisarlo abre /hooks en Codex CLI o Settings > Hooks en el escritorio. Selecciona únicamente el evento UserPromptSubmit que termina en -I -m brilliant.hook codex. La aplicación requiere revisión personal. En Antigravity inicia sesión y abre la carpeta del proyecto.
+The diagnostic queries `hooks/list` on the local Codex server in read-only mode. It verifies that the user hook is enabled and trusted. To inspect it, open `/hooks` in Codex CLI or **Settings > Hooks** in the desktop app. Select only the `UserPromptSubmit` entry ending in `-I -m brilliant.hook codex`. The app requires personal review. In Antigravity, sign in and open the project folder.
 
-En una sesión nueva de cada cliente, con un proyecto que contenga código, prueba una petición normal como «Revisa posibles regresiones en el módulo de autenticación». Repite el diagnóstico. El registro solo cuenta eventos nuevos sin la marca de prueba. Comprueba la hora, state injected, semantic y skill verdaderos, roles y references positivos. Sin referencias, comprueba que la raíz sea reconocida y que haya documentos pertinentes. La primera búsqueda intenta preparar el índice durante 1,5 segundos antes de continuar en segundo plano. Antigravity acepta una única carpeta workspacePaths si omite cwd. Si hay varias carpetas sin ubicación inequívoca, no se comparten referencias. El evento confirma lo entregado al cliente, no la actuación del modelo ni la creación de subagentes.
+In a new session of each client with a code project, test a normal request such as "Check for possible regressions in the authentication module". Re-run the diagnostic. The log counts only new events without the test flag. Check the timestamp, `state` equal to `injected`, `semantic` and `skill` true, and positive `roles` and `references`. If `references` is zero, verify the root is recognized and relevant documents exist. The first lookup attempts to prepare the index for 1.5 seconds before continuing in the background. Antigravity accepts a single `workspacePaths` folder if `cwd` is omitted; if multiple folders have no unambiguous root, no references are shared. The event confirms what was delivered to the client, not model behavior or subagent creation.

@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS sessions(
 
 def duration(value: int) -> int:
     if not 1 <= value <= 1440:
-        raise ValueError("La duración en minutos debe estar entre 1 y 1440.")
+        raise ValueError("Duration in minutes must be between 1 and 1440.")
     return value
 
 
@@ -85,7 +85,7 @@ def export(db, path: Path) -> dict:
 
 def agenda(db, start: str, days: int) -> dict:
     if not 1 <= days <= 366:
-        raise ValueError("Elige de 1 a 366 días.")
+        raise ValueError("Choose between 1 and 366 days.")
     lower = datetime.fromisoformat(timestamp(start))
     upper = lower + timedelta(days=days)
     items = []
@@ -228,7 +228,7 @@ def register(group):
     command(
         group,
         "agenda",
-        "Ver bloques y solapamientos en UTC",
+        "View blocks and overlaps in UTC",
         handle,
         "--start",
         ("--days", {"type": int, "default": 7}),
@@ -236,29 +236,29 @@ def register(group):
     command(
         group,
         "project",
-        "Consultar progreso y flujos del proyecto del mismo nombre",
+        "Check progress and workflows for the project of the same name",
         handle,
     )
     command(
         group,
         "add",
-        "Añadir tarea con bloque horario opcional",
+        "Add task with optional time block",
         handle,
         "title",
         "--at",
         "--goal",
         ("--minutes", {"type": int, "default": 30}),
     )
-    command(group, "move", "Reprogramar una tarea", handle, "id", "at")
-    command(group, "done", "Cerrar una tarea", handle, "id")
-    command(group, "list", "Listar pendientes", handle)
+    command(group, "move", "Reschedule a task", handle, "id", "at")
+    command(group, "done", "Complete a task", handle, "id")
+    command(group, "list", "List pending tasks", handle)
     command(
-        group, "calendar", "Crear archivo ICS de bloques pendientes", handle, "path"
+        group, "calendar", "Create ICS file of pending blocks", handle, "path"
     )
     command(
         group,
         "goal",
-        "Definir plan de estudio y meta en minutos",
+        "Define study plan and minute target",
         handle,
         "name",
         ("minutes", {"type": int}),
@@ -267,12 +267,12 @@ def register(group):
     command(
         group,
         "study",
-        "Registrar minutos y aprendizaje",
+        "Record study minutes and learning notes",
         handle,
         "goal",
         ("minutes", {"type": int}),
         "learning",
     )
     command(
-        group, "weekly", "Revisar los últimos siete días y avance acumulado", handle
+        group, "weekly", "Review the last seven days and cumulative progress", handle
     )

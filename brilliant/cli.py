@@ -34,7 +34,7 @@ from .core import (
 def parser():
     root = argparse.ArgumentParser(
         prog="brilliant",
-        description="Brilliant · Perfiles, proyectos y especialistas locales",
+        description="Brilliant · Local profiles, projects, and specialists",
         allow_abbrev=False,
     )
     root.add_argument("--version", action="version", version=__version__)
@@ -44,20 +44,20 @@ def parser():
         default=Path(os.getenv("BRILLIANT_HOME", str(Path.home() / ".brilliant"))),
     )
     root.add_argument(
-        "--approve", action="store_true", help="Autorizar la operación solicitada"
+        "--approve", action="store_true", help="Authorize the requested operation"
     )
-    root.add_argument("--json", action="store_true", help="Emitir JSON compacto")
+    root.add_argument("--json", action="store_true", help="Emit compact JSON")
     sub = root.add_subparsers(dest="group", required=True)
     recall = sub.add_parser(
-        "recall", help="Recuperar contexto de Brilliant para una tarea"
+        "recall", help="Retrieve Brilliant context for a task"
     )
     recall.add_argument("query")
     focus = sub.add_parser(
-        "focus", help="Mapa compacto de archivos y símbolos relevantes"
+        "focus", help="Compact map of relevant files and symbols"
     )
     focus.add_argument("query")
     focus.add_argument("--root", default=Path.cwd(), type=Path)
-    index = sub.add_parser("index", help="Índice vectorial del proyecto actual")
+    index = sub.add_parser("index", help="Vector index for the current project")
     index.add_argument("action", choices=["sync", "search", "watch", "status"])
     index.add_argument("query", nargs="?")
     index.add_argument("--root", type=Path, default=Path.cwd())
@@ -74,8 +74,8 @@ def parser():
         return p
 
     for op, label in {
-        "init": "Preparar el entorno",
-        "install": "Añadir una selección de perfiles",
+        "init": "Initialize workspace",
+        "install": "Add a selection of profiles",
     }.items():
         p = sub.add_parser(op, help=label)
         p.add_argument(
@@ -85,38 +85,38 @@ def parser():
         )
         p.add_argument("--profiles", nargs="+")
     for op, desc in {
-        "status": "Estado actual",
-        "doctor": "Validar instalación y herramientas",
-        "diagnostics": "Diagnóstico del sistema",
-        "logs": "Últimos eventos",
-        "update": "Actualizar perfiles instalados",
-        "repair": "Recuperar habilidades integradas",
-        "uninstall": "Retirar datos conservando el directorio anterior",
+        "status": "Current status",
+        "doctor": "Validate installation and tools",
+        "diagnostics": "System diagnostics",
+        "logs": "Recent events",
+        "update": "Update installed profiles",
+        "repair": "Restore built-in skills",
+        "uninstall": "Remove data while keeping the previous directory",
     }.items():
         sub.add_parser(op, help=desc)
     for op in ("export", "import"):
         command(sub, op, "file")
-    b = group("backup", "Crear y restaurar copias cifradas")
+    b = group("backup", "Create and restore encrypted backups")
     for op in ("create", "restore"):
         command(b, op, "file")
-    c = group("config", "Preferencias del entorno")
+    c = group("config", "Workspace preferences")
     command(c, "show")
     command(c, "validate")
     command(c, "set", "key", "value")
-    models = group("models", "Modelo local opcional Qwen2.5 0.5B")
+    models = group("models", "Optional local model Qwen2.5 0.5B")
     for action in ("status", "fetch"):
         command(models, action)
-    p = group("profiles", "Gestionar entornos de trabajo")
+    p = group("profiles", "Manage workspaces")
     command(p, "list")
     for op in ("install", "enable", "disable", "remove", "inspect"):
         command(p, op, "name")
     command(p, "register", "name", "manifest")
-    ag = group("agents", "Especialistas y delegación")
+    ag = group("agents", "Specialists and delegation")
     command(ag, "list")
     command(ag, "inspect", "name")
     command(ag, "register", "name", "manifest")
     command(ag, "remove", "name")
-    sk = group("skills", "Revisar e instalar habilidades")
+    sk = group("skills", "Inspect and install skills")
     for op in ("list", "validate"):
         command(sk, op).set_defaults(value=None)
     for op in ("search", "install", "remove", "update", "scan", "create"):
@@ -126,7 +126,7 @@ def parser():
         if op == "create":
             p.add_argument("--description", required=True)
             p.add_argument("--body", required=True)
-    projects = group("projects", "Espacios y plantillas")
+    projects = group("projects", "Workspaces and templates")
     command(projects, "list")
     command(projects, "inspect", "name")
     command(projects, "status", "name").add_argument(
@@ -137,7 +137,7 @@ def parser():
     p.add_argument("--description", required=True)
     p.add_argument("--instructions")
     p.add_argument("--profiles", nargs="+")
-    m = group("memory", "Notas explícitas con origen y versión")
+    m = group("memory", "Explicit notes with source and version")
     for op in ("list", "search", "add", "edit", "delete"):
         p = command(m, op)
         p.set_defaults(query="", id=None)
@@ -151,7 +151,7 @@ def parser():
         if op in ("add", "edit"):
             p.add_argument("text")
             p.add_argument("--source", required=True)
-    w = group("workflows", "Guías, ejecución con Ollama e historial")
+    w = group("workflows", "Guides, Ollama execution, and history")
     command(w, "list")
     command(w, "history")
     command(w, "map").add_argument("directory", type=Path)
@@ -166,10 +166,10 @@ def parser():
             type=int,
             action="append",
             default=[],
-            help="ID de fuente del cuaderno del proyecto",
+            help="Source ID from the project notebook",
         )
         p.add_argument(
-            "--infer", action="store_true", help="Usar el modelo local con --approve"
+            "--infer", action="store_true", help="Use the local model with --approve"
         )
     from . import domains, ecosystem, studio
 
@@ -188,15 +188,15 @@ def dispatch(a):
         approval(a)
         return {"previous": str(recovery.retire(home))}
     if group in ("init", "install") and not (home / "state.json").exists():
-        check(not any(home.iterdir()), "Selecciona una carpeta vacía para Brilliant")
+        check(not any(home.iterdir()), "Select an empty directory for Brilliant")
         save(home, empty())
     if group == "index":
         from .project_index import activate, folder, refresh, root_for, search
 
         root = root_for(a.root.absolute())
-        check(root, "Se requiere un proyecto con manifiesto, .git o .brilliant-root")
+        check(root, "Requires a project with a manifest, .git, or .brilliant-root")
         if a.action == "search":
-            check(a.query, "Indica el texto de búsqueda")
+            check(a.query, "Provide a search query")
             return search(root, a.query)
         if a.action == "watch":
             activate(root)
@@ -258,7 +258,7 @@ def dispatch(a):
                 "custom": None,
             }[a.level]
         )
-        check(names is not None, "Usa --profiles para la instalación personalizada")
+        check(names is not None, "Pass --profiles for custom installation")
         active = resolve(ps, s["active"] + names)
         provision(home, s, ps, names)
         s["active"] = active
@@ -293,7 +293,7 @@ def dispatch(a):
             return validate(home, s)
         if op == "show":
             return s["config"]
-        check(a.key in s["config"], "Preferencia desconocida")
+        check(a.key in s["config"], "Unknown preference")
         s["config"][a.key] = (
             int(a.value) if a.key == "context_limit" else safe_note(a.value)
         )
@@ -312,13 +312,13 @@ def dispatch(a):
         if op == "inspect":
             return ps[name]
         if op == "register":
-            check(name not in ps, "Perfil existente")
+            check(name not in ps, "Profile already exists")
             s["profiles"][name] = json.loads(Path(a.manifest).read_text("utf-8-sig"))
             resolve(catalog(s)[0], [name])
         elif op == "install":
             provision(home, s, ps, [name])
         elif op == "enable":
-            check(name in s["installed"], "Instala primero el perfil")
+            check(name in s["installed"], "Install the profile first")
             s["active"] = resolve(ps, s["active"] + [name])
         elif op == "disable":
             s["active"].remove(name)
@@ -351,7 +351,7 @@ def dispatch(a):
                 objective=safe_note(data["objective"]),
                 model=data.get("model", "inherit"),
             )
-            check(name not in agents, "Agente existente")
+            check(name not in agents, "Agent already exists")
             s["agents"][name] = base
         else:
             approval(a)
@@ -373,21 +373,21 @@ def invoke(a):
     if a.group in {"index", "focus"}:
         return dispatch(a)
     home = a.home.expanduser().absolute()
-    check(not home.is_symlink(), "Directorio redirigido")
+    check(not home.is_symlink(), "Redirected directory")
     home = home.resolve()
     check(
         home.parent != home
         and home != Path.home()
         and not Path.cwd().resolve().is_relative_to(home),
-        "Usa una carpeta dedicada",
+        "Use a dedicated directory",
     )
     a.home = home
     home.parent.mkdir(parents=True, exist_ok=True)
     with FileLock(str(home) + ".lock", timeout=10):
         home.mkdir(mode=0o700, exist_ok=True)
-        check(not linked(home), "Directorio redirigido")
+        check(not linked(home), "Redirected directory")
         for item in home.iterdir():
-            check(not linked(item), "Enlace en el directorio privado")
+            check(not linked(item), "Symlink inside private directory")
         t = time.monotonic()
         event = dict(
             at=now(),
@@ -419,17 +419,17 @@ def display(a, value):
     if a.group in ("status", "doctor", "diagnostics"):
         lines = [
             f"Brilliant  {value['version']}   ·   {value['home']}",
-            "Perfiles activos    " + (", ".join(value["active"]) or "ninguno"),
-            "Proyectos           " + (", ".join(value["projects"]) or "ninguno"),
-            "Modelo              " + (value["model"] or "sin configurar"),
+            "Active profiles     " + (", ".join(value["active"]) or "none"),
+            "Projects            " + (", ".join(value["projects"]) or "none"),
+            "Model               " + (value["model"] or "not configured"),
         ]
         if "tools" in value:
             lines.append(
-                f"Entorno válido      {value['profiles']} perfiles disponibles, {value['agents']} especialistas, {value['flows']} flujos"
+                f"Valid environment   {value['profiles']} available profiles, {value['agents']} specialists, {value['flows']} workflows"
             )
             for present, label in [
-                (True, "Detectadas"),
-                (False, "Opcionales ausentes"),
+                (True, "Detected"),
+                (False, "Optional missing"),
             ]:
                 lines.append(
                     f"{label:<20}"
@@ -439,11 +439,11 @@ def display(a, value):
                             for t in value["tools"]
                             if bool(t["path"]) == present
                         )
-                        or "ninguna"
+                        or "none"
                     )
                 )
             if value["failed_runs"]:
-                lines.append("Revisar ejecuciones " + ", ".join(value["failed_runs"]))
+                lines.append("Check runs          " + ", ".join(value["failed_runs"]))
         return "\n".join(lines)
     if getattr(a, "action", None) == "list" and a.group in {
         "profiles",
@@ -456,11 +456,11 @@ def display(a, value):
         for key, item in value.items():
             if a.group == "profiles":
                 status = (
-                    "activo"
+                    "active"
                     if item["active"]
-                    else "instalado"
+                    else "installed"
                     if item["installed"]
-                    else "disponible"
+                    else "available"
                 )
                 item = f"{status:<12} {item['description']}"
             elif a.group == "skills":
@@ -468,7 +468,7 @@ def display(a, value):
             elif a.group == "workflows":
                 item = f"{item['profile']:<18} {item['objective']}"
             rows.append(f"{key:<26} {item}")
-        return "\n".join(rows) or "Sin registros"
+        return "\n".join(rows) or "No records"
     return json.dumps(value, ensure_ascii=False, indent=2, default=str)
 
 

@@ -14,12 +14,12 @@ from pathlib import Path
 
 def require_approval(args: Namespace) -> None:
     if not args.approve:
-        raise PermissionError("Esta acción requiere --approve explícito.")
+        raise PermissionError("This action requires explicit --approve.")
 
 
 def required(value: str) -> str:
     if not value or not value.strip() or "\0" in value:
-        raise ValueError("Falta un valor obligatorio.")
+        raise ValueError("Missing required value.")
     return value.strip()
 
 
@@ -30,7 +30,7 @@ def now() -> str:
 def timestamp(value: str) -> str:
     dt = datetime.fromisoformat(value)
     if dt.utcoffset() is None:
-        raise ValueError("Incluye la zona, por ejemplo 2027-01-05T10:00-05:00.")
+        raise ValueError("Include timezone offset, e.g. 2027-01-05T10:00-05:00.")
     return dt.astimezone(UTC).isoformat(timespec="seconds")
 
 
@@ -38,11 +38,11 @@ def money(value: str, signed: bool = False) -> int:
     """Represent COP amounts internally as integer hundredths."""
     if not re.fullmatch(r"-?\d{1,12}(?:\.\d{1,2})?", required(value)):
         raise ValueError(
-            "Usa hasta 12 dígitos sin separadores de miles y punto decimal."
+            "Use up to 12 digits without thousands separators and a decimal point."
         )
     cents = int(Decimal(value) * 100)
     if not signed and cents < 0:
-        raise ValueError("Se esperaba un importe no negativo.")
+        raise ValueError("Expected a non-negative amount.")
     return cents
 
 
@@ -52,11 +52,11 @@ def cop(cents: int) -> str:
 
 def read_small(path: Path, limit: int = 10_000_000) -> bytes:
     if not path.is_file():
-        raise ValueError("Se requiere un archivo regular.")
+        raise ValueError("A regular file is required.")
     with path.open("rb") as f:
         data = f.read(limit + 1)
     if len(data) > limit:
-        raise ValueError(f"El límite es de {limit} bytes.")
+        raise ValueError(f"File limit is {limit} bytes.")
     return data
 
 
@@ -64,37 +64,37 @@ def rows(data: bytes, columns: set[str]) -> list[dict[str, str]]:
     reader = csv.DictReader(io.StringIO(data.decode("utf-8-sig")), strict=True)
     names = reader.fieldnames or []
     if not columns.issubset(names) or len(set(names)) != len(names):
-        raise ValueError("Cabecera inválida. Se requiere " + ", ".join(sorted(columns)))
+        raise ValueError("Invalid header. Required: " + ", ".join(sorted(columns)))
     result = []
     for row in reader:
         if None in row or None in row.values():
             raise ValueError(
-                f"Número de columnas incorrecto en línea {reader.line_num}."
+                f"Incorrect column count on line {reader.line_num}."
             )
         result.append(row)
         if len(result) > 50000:
-            raise ValueError("Máximo 50000 filas por archivo.")
+            raise ValueError("Maximum 50000 rows per file.")
     if not result:
-        raise ValueError("El CSV no contiene filas.")
+        raise ValueError("CSV contains no rows.")
     return result
 
 
 def changed(cursor: sqlite3.Cursor) -> None:
     if cursor.rowcount == 0:
-        raise ValueError("No existe el registro indicado o ya se cerró.")
+        raise ValueError("Record not found or already closed.")
 
 
 @contextmanager
 def database(args: Namespace, name: str, schema: str) -> Iterator[sqlite3.Connection]:
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", args.space):
-        raise ValueError("Usa un espacio de 1 a 64 caracteres a-z, 0-9 o guion.")
+        raise ValueError("Use a space name of 1 to 64 characters: a-z, 0-9, or hyphen.")
     folder = args.home / "domains" / ("space-" + args.space)
     folder.mkdir(parents=True, exist_ok=True, mode=0o700)
     if folder.resolve() != args.home.resolve() / "domains" / folder.name:
-        raise ValueError("Ruta de datos redirigida.")
+        raise ValueError("Redirected data path.")
     path = folder / (name + ".sqlite3")
     if path.is_symlink() or (path.exists() and path.stat().st_nlink != 1):
-        raise ValueError("Base redirigida.")
+        raise ValueError("Redirected database.")
     db = sqlite3.connect(path)
     try:
         path.chmod(0o600)

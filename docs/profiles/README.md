@@ -1,18 +1,18 @@
-# Perfiles
+# Profiles
 
-| Identificador | Uso | Flujo inicial |
+| ID | Purpose | Initial workflow |
 |---|---|---|
-| engineering | Software y sistemas | explore |
-| ai-ml | Modelos y evaluación | evaluate |
-| founder | Emprendimiento | idea |
-| operations | Operaciones y negocio | profitability |
-| creator-studio | Vídeo | storyboard |
-| personal-finance | Presupuesto personal | budget |
-| research-lab | Investigación | literature |
-| productivity | Planificación | weekly |
-| design-studio | Marca, UI y dirección visual | system |
-| automation | Flujos y eventos | automate |
+| engineering | Software and systems | explore |
+| ai-ml | Models and evaluation | evaluate |
+| founder | Entrepreneurship | idea |
+| operations | Operations and business | profitability |
+| creator-studio | Video | storyboard |
+| personal-finance | Personal budgeting | budget |
+| research-lab | Research | literature |
+| productivity | Planning | weekly |
+| design-studio | Brand, UI, and visual direction | system |
+| automation | Workflows and events | automate |
 
-Consulta el contrato efectivo con `brilliant profiles inspect engineering`. Lista procedimientos con `brilliant workflows list`. Los flujos de diseño y estrategia son instrucciones especializadas para generar propuestas con un modelo o guiar trabajo manual. Los comandos de dominio se pueden usar aunque el perfil no esté activo.
+Check the effective contract with `brilliant profiles inspect engineering`. List workflows with `brilliant workflows list`. Design and strategy workflows are specialized instructions for generating proposals with a model or guiding manual work. Domain commands can be used even when the profile is not active.
 
-Prueba `brilliant profiles register stats examples/profile.json`, `brilliant profiles install stats` y `brilliant profiles enable stats`. El manifiesto define agentes como nombre y objetivo separados por barra vertical, y flujos como identificador, índices de agentes desde cero separados por comas y objetivo. Solo se concede read-context. Se admiten dependencies con restricciones PEP 440, conflicts y compatibility para la versión de Brilliant. Los nombres y flujos deben ser únicos. Al desactivar un perfil con `brilliant profiles disable stats` se excluye de ejecuciones. `brilliant --approve profiles remove stats` retira su habilidad conservando el registro. Los proyectos dependientes impiden retirarlo.
+Try `brilliant profiles register stats examples/profile.json`, `brilliant profiles install stats`, and `brilliant profiles enable stats`. The manifest defines agents as name and objective separated by a pipe (`|`), and flows as identifier, comma-separated zero-based agent indexes, and objective. Only `read-context` is granted. `dependencies` with PEP 440 constraints, `conflicts`, and `compatibility` for the Brilliant version are supported. Names and flows must be unique. Disabling a profile with `brilliant profiles disable stats` excludes it from runs. `brilliant --approve profiles remove stats` removes its skill while keeping the registry entry. Dependent projects prevent removal.
