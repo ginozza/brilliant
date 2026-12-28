@@ -9,6 +9,7 @@ from contextlib import closing
 from pathlib import Path
 
 from .core import catalog, check, empty, ident, read, verify
+from .ui_skills import recommend
 
 # Short bilingual routing terms for requests without literal catalog matches.
 ALIASES = {
@@ -198,6 +199,25 @@ def recall(home: Path, query: str) -> str:
         if hit or score >= 0.82:
             hit = (best, None)
             lines.append(f"E5 + BM25 · {dict(scores)[best]:.3f}")
+    candidate = recommend(query, state["skills"])
+    if candidate:
+        try:
+            verify(home, candidate)
+        except (ValueError, OSError, KeyError):
+            pass
+        else:
+            # UI motion is often semantically close to video production.
+            # Preserve engineering reviews and only redirect incompatible routes.
+            target = "feature" if candidate in {"write-swift", "animate-expo", "ask-sonner"} else "ux"
+            compatible = {"feature", "review", "test", "debug", "refactor", "audit"}
+            if target == "ux":
+                compatible.update({"ux", "system", "type", "mockup"})
+            if (not hit or hit[0] not in compatible) and flows[target]["profile"] in allowed:
+                hit = (target, None)
+                lines.clear()
+                if target in dict(scores):
+                    lines.append(f"E5 + BM25 · {dict(scores)[target]:.3f} · UI routing")
+            lines.insert(0, f"Client skill: {candidate} (Emil Kowalski). Load by name if available and relevant.")
     if hit or match:
         key = (
             hit[0]

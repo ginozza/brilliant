@@ -61,6 +61,7 @@ def handle(client, data, metrics=None):
     metrics.update(
         semantic="E5 + BM25" in ctx,
         skill="Skill " in ctx,
+        client_skill=ctx.startswith("Client skill:"),
         roles=sum(
             " → " in line and not line.startswith("Skill ") for line in ctx.splitlines()
         ),
@@ -81,7 +82,12 @@ def handle(client, data, metrics=None):
     except Exception as exc:
         metrics["project_error"] = type(exc).__name__
     metrics["references"] = len(refs)
-    if "Skill " not in ctx and not refs and not handoff:
+    if (
+        "Skill " not in ctx
+        and not ctx.startswith("Client skill:")
+        and not refs
+        and not handoff
+    ):
         return {}
     msg = (
         "[Brilliant:auto] Use the following criteria and skill if applicable. Do not repeat the MCP query. Do not simulate delegation.\n"

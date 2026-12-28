@@ -24,8 +24,10 @@ from .core import (
     validate,
     verify,
 )
+from .ui_skills import REGISTRY as UI_SKILLS
 
 REGISTRY = {
+    **UI_SKILLS,
     "obsidian-markdown": {
         "description": "Obsidian Markdown, properties, and internal links",
         "source": "github:kepano/obsidian-skills@43d0e1faa2c671b07264cfd5e2406d6f5745eba5/plugins/obsidian/skills/obsidian-markdown",
@@ -203,6 +205,11 @@ def run(a):
         pin = REGISTRY.get(a.value)
         source = fetch(pin["source"] if pin else a.value, folder)
         item = inspect(folder)
+        # Keep a reproducible upstream source for a locally staged, verified package.
+        staged = UI_SKILLS.get(item["name"])
+        if not pin and staged and staged["sha256"] == item["sha256"]:
+            source = staged["source"]
+            item["license"] = staged["license"]
         if pin:
             check(
                 item["sha256"] == pin["sha256"] and item["name"] == a.value,
