@@ -1,5 +1,7 @@
 # Reproducible Evaluation
 
+To measure the context added by your connected clients, use [token budgets and reports](tokens.md). The experiments below are historical measurements from specific local models and datasets.
+
 On December 27, 2026, 36 inferences were run on Windows on an Intel i5-12450HX CPU with Python 3.12, locally compiled `llama-cpp-python` 0.3.16, four threads, temperature 0, seed 42, 4096 context, and a 32-token response limit ([questions and checker](../../benchmarks/run.py)). The six public synthetic questions cover engineering, sales conversion, hypothetical budgeting, frame counts, source reading, and calendar scheduling. The full response after stripping outer whitespace must equal the expected number.
 
 Each task is repeated without instructions, with a shared verification rule, and with that rule plus the profile's objective and workflow. This is a prompt comparison on the same engine; it does not run full specialist chains. One call is made per answer. The first case includes model load, and later variants may benefit from caching. Other machine load was not controlled. Each row aggregates six cases.

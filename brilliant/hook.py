@@ -130,6 +130,17 @@ def handle(client, data, metrics=None):
         )
     elif metrics.get("project"):
         msg += "\nNo current references. Before reading files, run focus with task terms at the project root."
+    try:
+        from . import tokens
+        before = msg
+        limit = tokens.budget()
+        if tokens.switch("BRILLIANT_OPTIMIZE"):
+            msg = tokens.optimize(before, limit)
+        if tokens.allowed(root,client,data):
+            metrics.update(context_before=tokens.estimate(before), context_after=tokens.estimate(msg))
+            tokens.record(root,client,data,before,msg)
+    except Exception as exc:
+        metrics["token_error"] = type(exc).__name__
     if ag:
         return {"injectSteps": [{"systemMessage": {"systemMessage": msg}}]}
     if cp:

@@ -51,7 +51,7 @@ for client, path in [
                 if ag
                 else response["hookSpecificOutput"]["additionalContext"]
             )
-            assert "E5 + BM25" in msg and "Skill " + want in msg and text not in msg
+            assert "[Brilliant:auto]" in msg and "Skill " + want in msg and text not in msg
             assert (
                 doc in msg
                 and (

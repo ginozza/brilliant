@@ -4,7 +4,7 @@
   <p>Local project search and specialist workflows for Copilot, Codex, Claude Code and Antigravity.</p>
 
   <p>
-    <a href="CHANGELOG.md"><img src="https://img.shields.io/static/v1?label=version&message=0.5.0&color=09090B&labelColor=27272A&style=flat-square" alt="Version 0.5.0"></a>
+    <a href="CHANGELOG.md"><img src="https://img.shields.io/static/v1?label=version&message=0.6.0&color=09090B&labelColor=27272A&style=flat-square" alt="Version 0.6.0"></a>
     <a href="LICENSE"><img src="https://img.shields.io/static/v1?label=license&message=MIT&color=09090B&labelColor=27272A&style=flat-square" alt="MIT License"></a>
     <a href="pyproject.toml"><img src="https://img.shields.io/static/v1?label=python&message=3.11%2B&color=09090B&labelColor=27272A&style=flat-square" alt="Python 3.11+"></a>
     <img src="https://img.shields.io/static/v1?label=platform&message=Windows%20%7C%20macOS%20%7C%20Linux&color=09090B&labelColor=27272A&style=flat-square" alt="Platforms: Windows, macOS, Linux">
@@ -18,6 +18,8 @@
 
 Working on several tasks? Try **Resume the checkout rounding fix** to search the project's saved turns. Brilliant searches local records created after setup. It does not scan old chat transcripts. [See what gets saved and how to turn it off](docs/memory/continuity.md).
 
+**See how much context Brilliant removes.** Run `brilliant tokens today` in your project to compare the original and compacted context for Copilot, Codex, Claude Code and Antigravity. [Token reports](docs/benchmarking/tokens.md) separate estimated context savings from usage reported by the client.
+
 Each project also has its own code and document index. For a repository review, the assistant can give a code reviewer the implementation and a QA engineer the tests. The parent checks their findings before proposing changes.
 
 | Goal | Start here |
@@ -25,7 +27,7 @@ Each project also has its own code and document index. For a repository review, 
 | Use the standalone CLI on Windows, macOS or Linux | [Quickstart](#quickstart) |
 | Connect your coding assistant on Windows | [Install the integration](docs/integrations/global.md#install-or-update) · [Approve the Codex hook](docs/integrations/codex.md) |
 | Resume work or troubleshoot missing context | [Project continuity](docs/memory/continuity.md) · [Verify a handoff](docs/memory/continuity.md#verify-a-handoff) |
-| Understand what runs and what it costs | [Delegation and controls](docs/integrations/delegation.md) · [Benchmarks](docs/benchmarking/README.md) |
+| Control context size and inspect usage | [Token budgets and reports](docs/benchmarking/tokens.md) · [Delegation](docs/integrations/delegation.md) · [Benchmarks](docs/benchmarking/README.md) |
 | Check privacy and project isolation | [Vector index](docs/projects/vector-index.md) · [Security](SECURITY.md) |
 
 ## How it works

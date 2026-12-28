@@ -234,6 +234,10 @@ def merge_hooks(client, data, exe):
             TOOL_MATCHER,
         ),
     }
+    if client == "codex":
+        events["PostModelRequest"] = (f"{exe} -I -m brilliant.completion codex --event usage", None)
+    if client == "claude":
+        events["PostToolUse"] = (events["PostToolUse"][0], TOOL_MATCHER+"|Agent")
     if client == "antigravity":
         events["PostInvocation"] = (
             f"{exe} -I -m brilliant.completion antigravity --event invocation",
@@ -260,7 +264,9 @@ def merge_hooks(client, data, exe):
                 for group in handlers
                 for h in group.get("hooks", [])
                 if (
-                    f"brilliant.completion {client} --event tool" in h.get("command", "")
+                    "brilliant.completion codex --event usage" in h.get("command","")
+                    if event == "PostModelRequest"
+                    else f"brilliant.completion {client} --event tool" in h.get("command", "")
                     if event == "PostToolUse"
                     else f"brilliant.{'hook' if event == prompt else 'completion'}"
                     in h.get("command", "")
@@ -272,6 +278,11 @@ def merge_hooks(client, data, exe):
                     len(existing) == 1 and existing[0]["command"] == command,
                     f"Different or duplicate {event} hook",
                 )
+                if client == "claude" and event == "PostToolUse":
+                    for group in handlers:
+                        if group.get("hooks")==[entry] and group.get("matcher")==TOOL_MATCHER:
+                            group["matcher"]=matcher
+                            changed=True
                 continue
             group = {"hooks": [entry]}
             if matcher:
@@ -348,6 +359,8 @@ def changes(key, data):
             )
             if (
                 block[0].replace(b"\r\n", b"\n") == PREVIOUS_RULE.encode()
+                or block[0].replace(b"\r\n", b"\n")
+                == RULE.replace("especially in Copilot, Antigravity", "especially in Antigravity").encode()
                 or hashlib.sha256(normalized).hexdigest() in LEGACY
             ):
                 return before[: block.start()] + RULE.encode() + before[block.end() :]

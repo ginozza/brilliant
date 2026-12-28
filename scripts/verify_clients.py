@@ -14,8 +14,15 @@ def is_brilliant_hook(hook, event="userPromptSubmit"):
     """Match the synchronous user command installed by scripts/connect.py."""
     command = (hook.get("command") or "").split()
     expected = (
-        ["-I", "-m", "brilliant.completion", "codex", "--event", "tool"]
-        if event == "postToolUse"
+        [
+            "-I",
+            "-m",
+            "brilliant.completion",
+            "codex",
+            "--event",
+            "tool" if event == "postToolUse" else "usage",
+        ]
+        if event in {"postToolUse", "postModelRequest"}
         else [
             "-I",
             "-m",
@@ -63,7 +70,7 @@ def codex_status(roots):
             request(
                 "initialize",
                 {
-                    "clientInfo": {"name": "brilliant_check", "version": "0.5.0"},
+                    "clientInfo": {"name": "brilliant_check", "version": "0.6.0"},
                     "capabilities": {"experimentalApi": True},
                 },
                 1,
@@ -81,6 +88,7 @@ def codex_status(roots):
                     if is_brilliant_hook(h)
                     or is_brilliant_hook(h, "stop")
                     or is_brilliant_hook(h, "postToolUse")
+                    or is_brilliant_hook(h, "postModelRequest")
                 ]
                 print(
                     "Codex",
@@ -123,6 +131,9 @@ if __name__ == "__main__":
                 for k in (
                     "state",
                     "semantic",
+                    "context_before",
+                    "context_after",
+                    "token_error",
                     "skill",
                     "roles",
                     "references",

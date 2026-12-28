@@ -17,7 +17,8 @@ Look for **[x]** and **Trust Trusted** on each Brilliant hook. Leave trusted ent
    Windows may shorten folder names like `BRILLIANT` to `BRILLI~1`. If you do not recognize the executable or arguments, inspect the installation before approving.
 4. Select the Brilliant entry and accept the trust prompt if pending. Confirm it is enabled with **[x]** and **Trust** shows **Trusted**. Changes save automatically.
 5. For automatic reply capture, open **Stop**. Check the same user configuration and Python executable, this time followed by `-I -m brilliant.completion codex`. Review and enable that hook separately. A trusted prompt hook can still record the goal if the completion hook is unavailable.
-6. Open a new conversation at the project root. If the command changes after an update, review it again. [Verify a handoff](../memory/continuity.md#verify-a-handoff) to check what was saved.
+6. For request-level usage counters on supporting versions, review **PostModelRequest** separately. The expected command ends in `-I -m brilliant.completion codex --event usage`. The prompt hook can still estimate [context savings](../benchmarking/tokens.md) without that event.
+7. Open a new conversation at the project root. If the command changes after an update, review it again. [Verify a handoff](../memory/continuity.md#verify-a-handoff) to check what was saved.
 
 ## Verifying a Real Run
 

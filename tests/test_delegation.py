@@ -18,6 +18,7 @@ QUERY = "Review the whole repository and verify tests"
 
 @pytest.fixture(autouse=True)
 def enabled(monkeypatch):
+    monkeypatch.setenv("BRILLIANT_TOKEN_STATS", "off")
     monkeypatch.delenv("BRILLIANT_DELEGATION", raising=False)
 
 

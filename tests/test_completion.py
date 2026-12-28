@@ -173,6 +173,9 @@ def test_upgrade_preserves_existing_prompt_and_foreign_stop(client):
         stop = result["hooks"]["Stop"].pop()["hooks"][0]
         tool = result["hooks"].pop("PostToolUse")[0]["hooks"][0]
         assert tool["command"] == f"{exe} -I -m brilliant.completion {client} --event tool"
+        if client == "codex":
+            usage = result["hooks"].pop("PostModelRequest")[0]["hooks"][0]
+            assert usage["command"] == f"{exe} -I -m brilliant.completion codex --event usage"
     assert stop["command"] == f"{exe} -I -m brilliant.completion {client}"
     assert result == doc
     with pytest.raises(RuntimeError):
@@ -190,6 +193,9 @@ def test_managed_rule_upgrade_only_changes_exact_previous_block():
     previous = config["PREVIOUS_RULE"].encode()
     updated = config["changes"]("codex_rules", b"local\n" + previous + b"\nend")
     assert updated == b"local\n" + config["RULE"].encode() + b"\nend"
+    pre_copilot = updated.replace(b"especially in Copilot, Antigravity", b"especially in Antigravity")
+    assert pre_copilot != updated
+    assert config["changes"]("codex_rules", pre_copilot) == updated
     assert b"continuity save" in updated
     assert config["changes"]("codex_rules", updated) == updated
     with pytest.raises(RuntimeError):

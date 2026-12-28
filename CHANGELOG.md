@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0
+
+- Limit the context Brilliant adds to prompts in Codex, Claude Code and Antigravity. Adjust the budget per client process.
+- Compare estimated counts before and after compaction with [project and client reports](docs/benchmarking/tokens.md). Client usage counters, when available, cover only the events those clients report.
+- Review [local statistics and retention controls](docs/benchmarking/tokens.md#privacy-and-retention) when updating the bridge.
+
 ## 0.5.0
 
 - Resume a task in another connected client from the same project directory. The prompt hook records the goal before the assistant replies. Completion hooks can add the latest outcome when the client supplies one.

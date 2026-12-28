@@ -6,6 +6,7 @@ import time
 from pathlib import Path
 
 from .hook import project_root
+from .usage import extract
 
 CLIENTS = {"codex", "claude", "antigravity", "copilot"}
 
@@ -84,12 +85,30 @@ def handle(client, data, event=None):
     """Persist incremental tool/invocation progress or final Stop reply."""
     if client not in CLIENTS or not isinstance(data, dict):
         return "skipped"
-    if data.get("brilliantTest") or data.get("agent_id") or data.get("isSubagent"):
+    if data.get("brilliantTest"):
         return "skipped"
     session = _session_id(client, data)
     if not isinstance(session, str) or not session.strip():
         return "skipped"
     hook_name = data.get("hookEventName") or data.get("hook_event_name")
+    if event == "usage" and hook_name != "PostModelRequest":
+        return "skipped"
+    usage = extract(client, data)
+    if usage:
+        try:
+            from .tokens import record_usage
+
+            project = project_root(data)
+            if project:
+                stored = record_usage(project, client, data, usage)
+                if hook_name == "PostModelRequest":
+                    return "usage" if stored else "skipped"
+        except Exception:
+            # Accounting failures must not interrupt completion or progress capture.
+            if hook_name == "PostModelRequest":
+                return "error"
+    if data.get("agent_id") or data.get("isSubagent"):
+        return "skipped"
     kind = event or (
         "tool"
         if hook_name == "PostToolUse"

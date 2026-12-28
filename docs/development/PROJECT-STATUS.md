@@ -1,5 +1,9 @@
 # Brilliant · Acceptance Status
 
+## 0.6.0 · Context budgets
+
+Use the [project-level check](../benchmarking/tokens.md#verify-a-client) to compare the context prepared for each prompt before and after compaction. Keep host usage coverage and task quality separate from the local estimate.
+
 ## 0.5.0 · Project continuity
 
 Check [goal capture, reply capture and recall](../memory/continuity.md#verify-a-handoff) separately. A prompt event alone cannot establish that a provider completed the turn, that the receiving assistant used the handoff or that any reported changes exist on disk.

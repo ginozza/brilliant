@@ -9,6 +9,7 @@ from brilliant import completion, continuity, hook
 
 @pytest.fixture
 def workspace(tmp_path, monkeypatch):
+    monkeypatch.setenv("BRILLIANT_TOKEN_STATS", "off")
     pytest.importorskip("pathspec")
     from brilliant import project_index as ix
 

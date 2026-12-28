@@ -57,6 +57,13 @@ def parser():
     )
     focus.add_argument("query")
     focus.add_argument("--root", default=Path.cwd(), type=Path)
+    stats = sub.add_parser("tokens", help="Context estimates and observed usage")
+    stats.add_argument("action", choices=["report","today","clear"],nargs="?",default="report")
+    stats.add_argument("--days",type=int,default=30)
+    stats.add_argument("--client",choices=["codex","claude","antigravity","copilot"])
+    select = stats.add_mutually_exclusive_group()
+    select.add_argument("--root",type=Path,default=Path.cwd())
+    select.add_argument("--all-projects",action="store_true")
     handoff = sub.add_parser("continuity", help="Resume work across clients in this project")
     handoff.add_argument("action", choices=["status", "latest", "search", "save", "clear"])
     handoff.add_argument("query", nargs="?")
@@ -194,6 +201,21 @@ def dispatch(a):
     if group in ("init", "install") and not (home / "state.json").exists():
         check(not any(home.iterdir()), "Select an empty directory for Brilliant")
         save(home, empty())
+    if group == "tokens":
+        from . import tokens
+        root = None
+        if not a.all_projects:
+            try:
+                from .project_index import root_for
+            except ImportError as exc:
+                raise ValueError("Install the bridge extra for per-project reports") from exc
+            root = root_for(a.root.absolute())
+            check(root,"Select an enabled project root")
+        if op == "clear":
+            approval(a)
+            check(root and not a.client and a.days==30,"Clear supports one entire project only")
+            return tokens.clear(root)
+        return tokens.report(root,a.client,1 if op=="today" else a.days)
     if group == "continuity":
         from . import continuity
         try:
@@ -385,7 +407,7 @@ def dispatch(a):
 
 def invoke(a):
     # The index uses its own per-root writer lock and never mutates global state.
-    if a.group in {"index", "focus", "continuity"}:
+    if a.group in {"index", "focus", "continuity", "tokens"}:
         return dispatch(a)
     home = a.home.expanduser().absolute()
     check(not home.is_symlink(), "Redirected directory")
