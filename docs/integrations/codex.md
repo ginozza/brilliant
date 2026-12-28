@@ -31,9 +31,11 @@ $py = "$env:LOCALAPPDATA\Brilliant\bridge\Scripts\python.exe"
 & $py -I scripts\verify_clients.py .
 ```
 
-- **Configuration**: Look for `'trust': 'trusted'`, `'enabled': True`, and `0` errors.
-- **Execution**: Verify that the timestamp of the latest `codex` event matches your request. The diagnostic shows the last real client event across all projects. To verify isolation, repeat the test in another folder and compare the paths in both replies.
-- **Content**: Look for `state` equal to `injected`, `semantic` and `skill` set to `True`, and positive `roles` and `references` counts. Roles provide specialist criteria; selecting them does not spawn subagents.
+- Look for `'trust': 'trusted'`, `'enabled': True` and zero errors.
+- Match the latest `codex` timestamp to your request. The event log spans all projects. To verify isolation, repeat the test in another folder and compare the paths in both replies.
+- Check for `state` equal to `injected`, `semantic` and `skill` set to `True`, and positive `roles` and `references` counts.
+
+The example tests retrieval alone. To check [native delegation](delegation.md), use a task with independent parts that allows tools. A positive `delegation_requested` count indicates that the hook requested delegation. Confirm the launch and the returned findings in Codex before reporting that a subagent completed work.
 
 ## Troubleshooting
 

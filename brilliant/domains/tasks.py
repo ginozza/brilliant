@@ -50,7 +50,7 @@ def fold(line: str) -> str:
 
 
 def export(db, path: Path) -> dict:
-    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Brilliant//Planner//ES"]
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Brilliant//Planner//EN"]
     count = 0
     for row in db.execute(
         "SELECT * FROM tasks WHERE due IS NOT NULL AND completed IS NULL ORDER BY due"
@@ -116,7 +116,7 @@ def project_summary(args: Namespace, db) -> dict:
 
     project = read(args.home)["projects"].get(args.space)
     if not project:
-        raise ValueError("Usa tasks --space NOMBRE project con un proyecto registrado.")
+        raise ValueError("Use tasks --space NAME project with a registered project.")
     total, completed = db.execute(
         "SELECT count(*),count(completed) FROM tasks"
     ).fetchone()
@@ -163,7 +163,7 @@ def handle(args: Namespace) -> dict | list:
             )
         elif op == "goal":
             if args.minutes < 1:
-                raise ValueError("Define un objetivo positivo en minutos.")
+                raise ValueError("Set a positive goal in minutes.")
             db.execute(
                 "INSERT INTO goals VALUES(?,?,?) ON CONFLICT(name) DO UPDATE SET target=excluded.target,plan=excluded.plan",
                 (required(args.name), args.minutes, required(args.plan)),

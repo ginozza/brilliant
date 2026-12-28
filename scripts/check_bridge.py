@@ -26,17 +26,17 @@ async def main():
                 for tool, args, want in [
                     (
                         "brilliant_context",
-                        {"query": "code review regresiones"},
+                        {"query": "code review regressions"},
                         "code-reviewer",
                     ),
                     (
                         "brilliant_context",
-                        {"query": "editar vídeo ffmpeg"},
+                        {"query": "edit video ffmpeg"},
                         "video-editor",
                     ),
                     (
                         "brilliant_context",
-                        {"query": "automatizar webhook n8n"},
+                        {"query": "automate webhook n8n"},
                         "automation",
                     ),
                     ("brilliant_skill", {"name": "engineering"}, "SKILL.md"),

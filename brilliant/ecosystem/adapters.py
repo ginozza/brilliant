@@ -219,13 +219,13 @@ def adapters(a: argparse.Namespace) -> object:
         if a.action == "plan":
             return {**report, "preview": new}
         if conflicts:
-            raise ValueError(f"Conflictos sin modificar {conflicts}")
+            raise ValueError(f"Conflicts detected. No files were changed. {conflicts}")
         if a.action == "validate":
             if changes:
-                raise ValueError(f"Sin sincronizar {changes}")
+                raise ValueError(f"Unsynced files {changes}")
             return {**report, "valid": True}
         if not a.approve:
-            raise PermissionError("Revisa adapters plan y autoriza con --approve")
+            raise PermissionError("Review adapters plan and authorize with --approve")
         if not changes:
             return report
         applied = []

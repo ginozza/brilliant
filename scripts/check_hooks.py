@@ -20,8 +20,8 @@ for client, path in [
     )
     command = next(h["command"] for h in hooks if "brilliant.hook" in h["command"])
     for text, want in [
-        ("mi aplicación se cae al iniciarla", "engineering"),
-        ("no me alcanza la plata para llegar a fin de mes", "personal-finance"),
+        ("Review the whole repository for regressions and verify tests", "engineering"),
+        ("personal budget monthly expenses", "personal-finance"),
     ]:
         with tempfile.TemporaryDirectory() as cwd:
             root = Path(cwd)
@@ -55,11 +55,24 @@ for client, path in [
             assert (
                 doc in msg
                 and (
-                    "repository-explorer"
+                    "code-reviewer"
                     if want == "engineering"
                     else "personal-finance-assistant"
                 )
                 in msg
             )
+            if want == "engineering":
+                tool = {
+                    "codex": "spawn_agent",
+                    "claude": "Agent",
+                    "antigravity": "invoke_subagent",
+                }[client]
+                assert (
+                    "[Brilliant:delegate]" in msg
+                    and tool in msg
+                    and "brilliant-specialist" in msg
+                )
+            else:
+                assert "[Brilliant:delegate]" not in msg
             (root / ".brilliant-off").touch()
             print(client, want, "OK")

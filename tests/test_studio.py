@@ -22,7 +22,7 @@ def studio(*args):
 @pytest.fixture
 def project(tmp_path):
     root = tmp_path / "Film review"
-    studio("studio", "new", root, "--brief", "50% de avance | ¿Y ahora?")
+    studio("studio", "new", root, "--brief", "50% complete | What’s next?")
     manifest = root / "studio.json"
     data = json.loads(manifest.read_text(encoding="utf-8"))
     for scene in data["scenes"]:

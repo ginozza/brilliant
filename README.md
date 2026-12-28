@@ -1,7 +1,7 @@
 <div align="center">
   <img src="docs/assets/logo.svg" alt="Brilliant logo" width="96" height="96" />
   <h1>Brilliant</h1>
-  <p>Local-first workspace for specialist workflows, project indexing, personal operations, and media production.</p>
+  <p>Local project search and specialist workflows for Codex, Claude Code and Antigravity.</p>
 
   <p>
     <a href="CHANGELOG.md"><img src="https://img.shields.io/static/v1?label=version&message=0.4.0&color=09090B&labelColor=27272A&style=flat-square" alt="Version 0.4.0"></a>
@@ -14,12 +14,26 @@
 
 ---
 
-Brilliant gives you a private, single-user command-line workspace for Windows, macOS, and Linux (`brilliant` or `pai`). From one terminal you can combine specialist profiles, organize projects, index codebases locally with CPU embeddings, manage personal finances in COP, track research and tasks, automate workflows, and render video. Data is stored by default in `~/.brilliant`.
+Brilliant finds the code and documents that matter to a task, selects a workflow and gives your coding assistant a short list of references. Each project has its own local index. For work that benefits from a second opinion, the assistant can delegate independent checks to native subagents.
 
-- [Per-project automatic code & document indexing](docs/projects/vector-index.md)
-- [Hybrid semantic retrieval & hooks across Codex, Claude Code, and Antigravity](docs/integrations/semantic.md)
-- [Enabling & verifying Brilliant in Codex on Windows](docs/integrations/codex.md) · recognizing `Unnamed hook` in `/hooks` and verifying per-project RAG
-- [Project status & verification](docs/development/PROJECT-STATUS.md) · [Security model](SECURITY.md) · [Design decisions](docs/decisions/001-local.md)
+> **Try it** — “Review the whole repository for calculation regressions and verify the test coverage against the contract.”
+
+With the Windows integration enabled, the review workflow can give a code reviewer the implementation and a QA engineer the tests. The parent checks their findings before proposing changes. A simple lookup stays in the current conversation.
+
+| Goal | Start here |
+| --- | --- |
+| Use the standalone CLI on Windows, macOS or Linux | [Quickstart](#quickstart) |
+| Connect your coding assistant on Windows | [Install the integration](docs/integrations/global.md#install-or-update) · [Approve the Codex hook](docs/integrations/codex.md) |
+| Understand what runs and what it costs | [Delegation and controls](docs/integrations/delegation.md) · [Benchmarks](docs/benchmarking/README.md) |
+| Check privacy and project isolation | [Vector index](docs/projects/vector-index.md) · [Security](SECURITY.md) |
+
+## How it works
+
+1. **Retrieve.** Local CPU embeddings and keyword search match a task to a built-in workflow. Project search returns relevant paths and line ranges from the current root.
+2. **Decide.** The hook evaluates scope and independent work. It can request up to two specialists. The host controls tool access and actual launches.
+3. **Verify.** Inspect the client transcript for child results. The [diagnostic](docs/integrations/delegation.md#verify-a-real-run) distinguishes a request from a confirmed launch.
+
+Data lives under `~/.brilliant` by default. Search runs locally. Your assistant may send selected context to its configured provider, and child sessions can use additional credits.
 
 ## Quickstart
 
@@ -39,7 +53,7 @@ sh install.sh --level full
 .venv/bin/brilliant profiles list
 ```
 
-Afterward, use the executable above in place of `brilliant`, activate the virtual environment, or prefix commands with `uv run --locked`. A full install includes all built-in profiles; external tools are installed separately. Pass `--help` to inspect options for any command, and place global flags (`--approve`, `--json`, `--home`) before the command group.
+Afterward, use the executable above in place of `brilliant`, activate the virtual environment, or prefix commands with `uv run --locked`. A full install includes all built-in profiles. Install external tools separately. Pass `--help` to inspect options for any command, and place global flags (`--approve`, `--json`, `--home`) before the command group.
 
 ```sh
 brilliant doctor
@@ -49,7 +63,7 @@ brilliant workflows run explore --project workshop --repo . --brief "Identify te
 brilliant --json workflows history
 ```
 
-The generated Markdown report contains a symbol map and a structured workflow guide. Data and render tools work without an LLM. Specialists never execute system commands.
+The Markdown report includes a symbol map and a workflow guide. The standalone CLI also supports research notes, tasks, COP budgets, automation and video production. See the domain guides below.
 
 ## Global Client Integration (Windows)
 

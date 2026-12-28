@@ -58,13 +58,13 @@ def test_export_lifecycle(cli, provider, tmp_path):
 def test_conflicts(cli, tmp_path):
     path = tmp_path / "AGENTS.md"
     path.write_text("mine")
-    with pytest.raises(ValueError, match="Conflictos"):
+    with pytest.raises(ValueError, match="Conflicts"):
         cli("--approve", "adapters", "sync", "codex", tmp_path)
     assert path.read_text() == "mine"
     path.unlink()
     cli("--approve", "adapters", "sync", "codex", tmp_path)
     path.write_text("changed")
-    with pytest.raises(ValueError, match="Conflictos"):
+    with pytest.raises(ValueError, match="Conflicts"):
         cli("--approve", "adapters", "rollback", "codex", tmp_path)
     assert path.read_text() == "changed"
 

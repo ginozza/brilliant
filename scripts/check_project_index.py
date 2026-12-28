@@ -16,14 +16,14 @@ def wait_until(fn):
         if fn():
             return
         time.sleep(0.5)
-    raise TimeoutError("No se observó el cambio")
+    raise TimeoutError("Change was not detected")
 
 
 def submit(root):
     payload = {
         "brilliantTest": True,
         "cwd": str(root),
-        "prompt": "revisar código y regresiones del módulo de autenticación",
+        "prompt": "review code and regressions in authentication",
     }
     command = [sys.executable, "-I", "-m", "brilliant.hook", "claude"]
     return json.loads(
@@ -45,7 +45,7 @@ with tempfile.TemporaryDirectory() as tmp:
         (root / ".brilliant-root").touch()
         (root / "login.py").write_text("def authentication_login(): return True")
         (root / (root.parent.name + ".md")).write_text(
-            "Modulo de autenticación de usuario y regresiones en login", encoding="utf8"
+            "User authentication and login regressions", encoding="utf8"
         )
         submit(root)
     for root in roots:

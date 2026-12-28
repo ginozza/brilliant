@@ -17,6 +17,14 @@ def ready(tmp_path):
 @pytest.mark.parametrize(
     ("query", "key"),
     [
+        ("review code for regressions", "code-reviewer"),
+        ("pytest unit tests", "qa-engineer"),
+        ("edit video ffmpeg subtitles", "video-editor"),
+        ("evaluate RAG embeddings", "ai-ml"),
+        ("automate n8n webhooks", "automation"),
+        ("expenses budget cop", "personal-finance"),
+        ("design accessible web UI", "design-studio"),
+        # Keep Spanish inputs to check bilingual routing.
         ("revisar código y regresiones", "code-reviewer"),
         ("pruebas pytest unitarias", "qa-engineer"),
         ("editar vídeo ffmpeg subtítulos", "video-editor"),

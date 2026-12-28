@@ -1,10 +1,10 @@
 {
- "description":"Análisis estadístico",
+ "description":"Statistical analysis",
  "version":"1.0.0",
  "dependencies":{"research-lab":">=1,<2"},
  "tools":["python"],
- "capabilities":["estadística descriptiva"],
- "agents":["Statistician|Comprueba tamaño, dispersión y sesgo de selección."],
- "steps":["Definir población y muestra","Documentar valores ausentes","Comunicar incertidumbre"],
- "flows":["estimate|0|Describe la muestra y limita las inferencias al diseño disponible."]
+ "capabilities":["descriptive statistics"],
+ "agents":["Statistician|Check sample size, dispersion, and selection bias."],
+ "steps":["Define the population and sample","Document missing values","Communicate uncertainty"],
+ "flows":["estimate|0|Describe the sample and limit inferences to what the study design supports."]
 }

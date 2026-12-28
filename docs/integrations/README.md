@@ -1,6 +1,6 @@
 # Exporting and Checking Integrations
 
-For global installation on Windows, see [Enabling Brilliant in Codex](codex.md).
+For Codex, Claude Code and Antigravity on Windows, start with [global installation](global.md#install-or-update). Then check [Codex hook approval](codex.md), [semantic retrieval](semantic.md) and [native delegation](delegation.md). The project exports below are optional.
 
 ## Single-Provider Project
 

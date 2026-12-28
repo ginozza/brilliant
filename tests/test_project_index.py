@@ -11,7 +11,7 @@ from brilliant import semantic
 @pytest.fixture
 def pair(tmp_path, monkeypatch):
     if not all((semantic.ROOT / k).exists() for k in semantic.FILES):
-        pytest.skip("E5 local")
+        pytest.skip("Requires local E5 setup")
     monkeypatch.setattr(ix, "CACHE", tmp_path / "cache")
     roots = []
     for name in ("one", "two"):
@@ -24,22 +24,22 @@ def pair(tmp_path, monkeypatch):
 
 def test_change_same_size_delete_move(pair):
     a, b = pair
-    for root, marker in [(a, "ALFA"), (b, "BETA")]:
+    for root, marker in [(a, "ALPHA"), (b, "BETA")]:
         (root / "manual.md").write_text(
-            "Recuperar contraseña y restablecer acceso " + marker, encoding="utf8"
+            "Recover password and restore access " + marker, encoding="utf8"
         )
         assert ix.refresh(root)["changed"] == 1
         assert ix.refresh(root)["changed"] == 0
     assert ix.folder(a) != ix.folder(b)
-    q = "recuperar contraseña"
-    assert "ALFA" in ix.search(a, q)[0]["excerpt"]
+    q = "recover password"
+    assert "ALPHA" in ix.search(a, q)[0]["excerpt"]
     assert "BETA" in ix.search(b, q)[0]["excerpt"]
     p = a / "manual.md"
     st = p.stat()
-    p.write_bytes(p.read_bytes().replace(b"ALFA", b"GAMA"))
+    p.write_bytes(p.read_bytes().replace(b"ALPHA", b"GAMMA"))
     os.utime(p, ns=(st.st_atime_ns, st.st_mtime_ns))
     assert not ix.search(a, q, sync=False)
-    assert "GAMA" in ix.search(a, q)[0]["excerpt"]
+    assert "GAMMA" in ix.search(a, q)[0]["excerpt"]
     p.rename(a / "notes.md")
     assert ix.search(a, q)[0]["path"] == "notes.md"
     (a / "notes.md").unlink()

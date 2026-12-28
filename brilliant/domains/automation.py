@@ -179,7 +179,7 @@ def register(group):
     command(
         group,
         "csv",
-        "Import tasks from CSV with title column and optional at",
+        "Import tasks from CSV with a required title column and optional at column",
         handle,
         "file",
     )

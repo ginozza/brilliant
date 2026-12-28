@@ -43,6 +43,42 @@ ALIASES = {
     "automate": "automatización automatizar n8n webhook eventos programar",
     "sync": "sincronizar sincronización duplicados",
 }
+# Extra terms for lexical fallback. Keep the E5 passage text stable so existing
+# installations can use their local embedding cache without a rebuild.
+LEXICAL_ALIASES = {
+    "review": "regressions changes inspection",
+    "debug": "crash crashes crashing startup troubleshoot exception diagnose failing fix cae cuelga bloquea",
+    "test": "coverage assertions fixtures unit integration",
+    "audit": "permissions vulnerabilities secrets isolation",
+    "refactor": "simplify cleanup technical debt",
+    "explore": "repository architecture dependencies structure",
+    "start": "initialize bootstrap",
+    "feature": "implement functionality develop",
+    "release": "deployment rollout version",
+    "document": "documentation readme tutorial",
+    "rag": "vectors indexing search",
+    "evaluate": "evaluation metrics dataset",
+    "fine-tune": "training finetune",
+    "idea": "opportunity",
+    "demand": "customers interviews validation",
+    "product": "requirements roadmap",
+    "profitability": "margin costs revenue profit",
+    "storyboard": "script shots",
+    "motion": "animation graphics",
+    "edit": "subtitles editing",
+    "budget": "finance expenses savings income money spending plata sueldo",
+    "credit": "loans installments debt interest",
+    "literature": "research bibliography articles citations",
+    "report": "sources synthesis",
+    "weekly": "tasks calendar schedule meetings productivity",
+    "learn": "study learning practice",
+    "brand": "identity",
+    "ux": "interface design usability accessibility",
+    "system": "components colors",
+    "type": "typography fonts",
+    "automate": "automation webhooks triggers events",
+    "sync": "synchronize duplicates",
+}
 GUIDES = (
     "agents",
     "skills",
@@ -123,7 +159,7 @@ def recall(home: Path, query: str) -> str:
                 add(
                     "flow",
                     key,
-                    key + " " + ALIASES.get(key, ""),
+                    " ".join((key, ALIASES.get(key, ""), LEXICAL_ALIASES.get(key, ""))),
                     flow["objective"] + " " + " ".join(flow["agents"]),
                 )
         for key, p in profiles.items():

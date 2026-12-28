@@ -62,9 +62,9 @@ def test_profiles(app, tmp_path):
 
 def test_manifests(app, tmp_path):
     data = dict(
-        description="Estadística",
+        description="Statistics",
         tools=[],
-        steps=["Contrasta"],
+        steps=["Compare"],
         agents=["Statistician|Compute uncertainty"],
         flows=["estimate|0|Estimate uncertainty"],
         capabilities=["statistics"],
@@ -100,7 +100,7 @@ def test_every_profile_runs(app):
             "create",
             profile,
             "--description",
-            "Prueba aislada",
+            "Isolated test",
             "--profiles",
             profile,
         )
@@ -112,7 +112,7 @@ def test_every_profile_runs(app):
             "--project",
             flow["profile"],
             "--brief",
-            "Verificar procedimiento",
+            "Verify procedure",
         ]
         if flow["profile"] == "personal-finance":
             with pytest.raises(ValueError):
@@ -123,10 +123,10 @@ def test_every_profile_runs(app):
 
 
 def test_partial_context(app):
-    app("projects", "create", "short", "--description", "Prueba")
+    app("projects", "create", "short", "--description", "Test")
     app("config", "set", "context_limit", "1000")
     result = app(
-        "workflows", "run", "review", "--project", "short", "--brief", "Revisión"
+        "workflows", "run", "review", "--project", "short", "--brief", "Review"
     )
     assert result["run"]["status"] == "partial"
     assert result["run"]["context_chars"] == 1000
@@ -163,11 +163,11 @@ def test_public_cli_json(tmp_path):
 
 
 def test_research_context(app):
-    app("projects", "create", "lab", "--type", "research", "--description", "Estudio")
-    for title in ["Fuente A", "Fuente B"]:
-        app("research", "--space", "lab", "cite", title, title, "Resumen de prueba")
-    app("research", "--space", "lab", "link", "1", "2", "contrasta")
-    app("research", "cite", "origen", "ajena", "Otra fuente")
+    app("projects", "create", "lab", "--type", "research", "--description", "Study")
+    for title in ["Source A", "Source B"]:
+        app("research", "--space", "lab", "cite", title, title, "Test summary")
+    app("research", "--space", "lab", "link", "1", "2", "contrasts")
+    app("research", "cite", "origin", "unrelated", "Another source")
     result = app(
         "workflows",
         "run",
@@ -175,13 +175,13 @@ def test_research_context(app):
         "--project",
         "lab",
         "--brief",
-        "Síntesis",
+        "Synthesis",
         "--source",
         "1",
     )
     report = Path(result["path"]).read_text("utf8")
     assert (
-        "[1] contrasta [2]" in report and "Fuente A" in report and "ajena" not in report
+        "[1] contrasts [2]" in report and "Source A" in report and "unrelated" not in report
     )
 
 
@@ -201,16 +201,16 @@ def test_isolation(app, tmp_path):
         app(
             "memory",
             "add",
-            key + " evidencia",
+            key + " evidence",
             "--scope",
             "project:" + key,
             "--source",
             "spec",
         )
-    args = ["workflows", "run", "review", "--project", "alpha", "--brief", "evidencia"]
+    args = ["workflows", "run", "review", "--project", "alpha", "--brief", "evidence"]
     result = app(*args)
     doc = Path(result["path"]).read_text("utf8")
-    assert "alpha evidencia" in doc and "beta evidencia" not in doc
+    assert "alpha evidence" in doc and "beta evidence" not in doc
     assert result["run"]["mode"] == "guide"
     with pytest.raises(ValueError):
         app(*args, "--infer")
@@ -225,8 +225,8 @@ def test_isolation(app, tmp_path):
 
 
 def test_memory_conflict(app):
-    key = app("memory", "add", "dato", "--source", "manual")["id"]
-    edit = ["memory", "edit", key, "revisión", "--source", "reunión", "--version", "1"]
+    key = app("memory", "add", "data", "--source", "manual")["id"]
+    edit = ["memory", "edit", key, "revision", "--source", "meeting", "--version", "1"]
     assert app(*edit)["version"] == 2
     with pytest.raises(ValueError):
         app(*edit)

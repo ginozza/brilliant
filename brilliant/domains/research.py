@@ -339,15 +339,15 @@ def register(group):
     command(
         group, "link", "Connect two sources", handle, "source", "other", "relation"
     )
-    command(group, "graph", "Exportar nodos y relaciones", handle)
+    command(group, "graph", "Export nodes and relationships", handle)
     command(
         group,
         "stats",
-        "Calcular descriptivos de una columna CSV",
+        "Calculate descriptive statistics for a CSV column",
         stats,
         "file",
         "column",
     )
     command(
-        group, "review", "Crear informe y referencias en texto plano", handle, "--out"
+        group, "review", "Write a plain-text report with references", handle, "--out"
     )

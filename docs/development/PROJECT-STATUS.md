@@ -2,11 +2,13 @@
 
 ## 0.4.0 · Per-Project Indexes
 
-The local watcher was verified on Windows with two same-named roots. Activation depends on hooks or `focus`. See [guide and limits](../projects/vector-index.md).
+The local watcher was verified on Windows with two same-named roots. Activation depends on hooks, `focus` or `index watch`. See [guide and limits](../projects/vector-index.md).
+
+After hook approval, [Codex](../integrations/codex.md#two-project-verification-example) and Antigravity each returned the correct file references in two separate projects on Windows. This check covered context injection. [Native delegation](../integrations/delegation.md) requires separate confirmation in the client trace.
 
 ## 0.3.0 · Windows
 
-[Semantic retrieval status and tests](../integrations/semantic.md). Verified MCP from Codex and automatic context injection from Claude Code in two directories. Pending trust approval in Codex and native testing in Antigravity. The following sections are historical.
+[Semantic retrieval status and tests](../integrations/semantic.md). At this release, MCP from Codex and automatic context injection from Claude Code were verified in two directories. Codex trust approval and native Antigravity tests were pending at that time. The following sections are historical.
 
 Version 0.2.0 adopts the MIT license and adds the [global query server](../integrations/global.md). On Windows, 74 tests were verified with 83% coverage, stdio MCP startup in an unrelated directory, role selection, single-section reading, and rejection of external paths. Dependency audit with the `bridge` extra found no known vulnerabilities. Configuration of all three clients was verified while preserving existing servers. Codex reports `enabled` and Claude Code reports `Connected` at user scope. Visual loading in Antigravity and automatic tool selection in independent sessions remain to be confirmed. Instructions do not force subagent execution.
 

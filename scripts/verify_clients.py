@@ -26,7 +26,7 @@ def is_brilliant_hook(hook):
 def codex_status(roots):
     cmd = shutil.which("codex.cmd") or shutil.which("codex")
     if not cmd:
-        raise ValueError("Falta Codex CLI")
+        raise ValueError("Codex CLI missing")
     with subprocess.Popen(
         [cmd, "app-server", "--stdio"],
         stdin=subprocess.PIPE,
@@ -48,7 +48,7 @@ def codex_status(roots):
                     msg = json.loads(line)
                     if msg.get("id") == i:
                         return msg["result"]
-                raise RuntimeError("Codex no respondió")
+                raise RuntimeError("Codex did not respond")
 
             request(
                 "initialize",
@@ -69,8 +69,8 @@ def codex_status(roots):
                 print(
                     "Codex",
                     entry["cwd"],
-                    matches or "sin hook",
-                    "errores",
+                    matches or "no hook",
+                    "errors",
                     len(entry["errors"]),
                 )
         finally:
@@ -82,7 +82,7 @@ if __name__ == "__main__":
     try:
         codex_status([str(Path(p).resolve()) for p in sys.argv[1:] or ["."]])
     except Exception as error:
-        print("Diagnóstico de Codex no disponible", type(error).__name__)
+        print("Codex diagnostics unavailable", type(error).__name__)
     log = Path.home() / ".brilliant" / "hook-events.jsonl"
     events = {}
     if log.exists():
@@ -94,10 +94,10 @@ if __name__ == "__main__":
                     continue
                 if event.get("test") is False:
                     events[event["client"]] = event
-    for name in ("codex", "antigravity"):
+    for name in ("codex", "claude", "antigravity"):
         event = events.get(name)
         if event is None:
-            print(name, "sin evento de cliente registrado desde la actualización")
+            print(name, "no recorded client event since update")
             continue
         print(
             name,
@@ -110,6 +110,7 @@ if __name__ == "__main__":
                     "skill",
                     "roles",
                     "references",
+                    "delegation_requested",
                     "project_error",
                 )
             },

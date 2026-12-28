@@ -19,7 +19,7 @@ def count(text):
 
 root = Path(__file__).resolve().parents[1]
 profiles, _, _ = catalog(empty())
-query = "revisar código y regresiones"
+query = "review code for regressions"
 symbols = "bridge recall retrieval"
 results = {
     "tokenizer": "Qwen2.5-0.5B-Instruct Q4_K_M, no BOS",

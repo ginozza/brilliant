@@ -38,7 +38,7 @@ def money(value: str, signed: bool = False) -> int:
     """Represent COP amounts internally as integer hundredths."""
     if not re.fullmatch(r"-?\d{1,12}(?:\.\d{1,2})?", required(value)):
         raise ValueError(
-            "Use up to 12 digits without thousands separators and a decimal point."
+            "Use up to 12 digits and a decimal point. Omit thousands separators."
         )
     cents = int(Decimal(value) * 100)
     if not signed and cents < 0:
@@ -106,7 +106,7 @@ def database(args: Namespace, name: str, schema: str) -> Iterator[sqlite3.Connec
             db.execute("BEGIN IMMEDIATE")
             yield db
     except sqlite3.IntegrityError as e:
-        raise ValueError("Referencia inexistente o registro duplicado.") from e
+        raise ValueError("The reference is missing or the record already exists.") from e
     finally:
         db.close()
 

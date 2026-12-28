@@ -331,7 +331,7 @@ def tools(a: argparse.Namespace) -> object:
             timeout=1200,
         )
     if r.returncode:
-        raise ValueError(f"Fallo {r.returncode}. Revisa el gestor con {' '.join(argv)}")
+        raise ValueError(f"Exit code {r.returncode}. Check the package manager by running {' '.join(argv)}")
     return {"command": argv, "path": locate(name), "exit_code": r.returncode}
 
 
@@ -346,7 +346,7 @@ def probe(name: str) -> dict:
     if env:
         token = os.getenv(env)
         if not token:
-            return {"connected": False, "error": f"Falta {env}"}
+            return {"connected": False, "error": f"Missing environment variable {env}"}
         if name == "n8n":
             headers["X-N8N-API-KEY"] = token
         else:
@@ -357,7 +357,7 @@ def probe(name: str) -> dict:
             data = json.loads(r.read(2_000_000))
             if isinstance(data, dict) and field in data:
                 return {"connected": True, "status": r.status}
-            return {"connected": False, "error": "Contrato de respuesta incompatible"}
+            return {"connected": False, "error": "Unexpected response format"}
     except HTTPError as exc:
         return {"connected": False, "status": exc.code}
     except (URLError, OSError, ValueError, UnicodeError) as exc:

@@ -41,11 +41,11 @@ def fmt(value: str | None) -> str:
 
 def save_report(path: Path, data: dict) -> None:
     if path.suffix.lower() != ".html":
-        raise ValueError("El tablero requiere un archivo nuevo .html.")
+        raise ValueError("Choose a new .html file for the dashboard.")
     record = data["recorded"]
-    title = "Flujo de caja · " + escape(data["month"])
+    title = "Cash flow · " + escape(data["month"])
     parts = [
-        f"""<!doctype html><html lang="es-CO"><head><meta charset="utf-8">
+        f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title>
 <style>{STYLE}</style></head><body><header><b>BRILLIANT</b><span>PERSONAL FINANCE · COP</span></header>
@@ -79,21 +79,21 @@ def save_report(path: Path, data: dict) -> None:
             parts.append(f"""<tr><th scope="row">{escape(name)}</th><td>{fmt(row["income"])}</td>
 <td>{fmt(row["expenses"])}</td><td>{fmt(row["budget"])}{bar}</td><td{over}>{fmt(row["available"])}</td></tr>""")
         parts.append(
-            "</tbody></table></div><p>— Sin tope asignado. Un disponible negativo indica un exceso.</p>"
+            "</tbody></table></div><p>— No limit set. A negative available balance means spending exceeded the limit.</p>"
         )
     if data["current_snapshots"]:
-        parts.append("""<h2>Saldos actuales</h2><p>Declarados manualmente, independientes del mes seleccionado.</p>
-<div><table aria-label="Saldos actuales"><thead><tr><th>Nombre</th><th>Tipo</th><th>Meta o capital inicial</th><th>Saldo actual</th><th>Pendiente</th></tr></thead><tbody>""")
+        parts.append("""<h2>Current balances</h2><p>These balances were entered manually and are independent of the selected month.</p>
+<div><table aria-label="Current balances"><thead><tr><th>Name</th><th>Type</th><th>Goal or initial principal</th><th>Current balance</th><th>Remaining</th></tr></thead><tbody>""")
         for row in data["current_snapshots"]:
-            label = "Deuda" if row["kind"] == "debt" else "Ahorro"
+            label = "Debt" if row["kind"] == "debt" else "Savings"
             parts.append(f"""<tr><th scope="row">{escape(row["name"])}</th><td>{label}</td>
 <td>{fmt(row["target"])}</td><td>{fmt(row["current"])}</td><td>{fmt(row["remaining"])}</td></tr>""")
         parts.append("</tbody></table></div>")
     if scenario := data.get("scenario"):
-        parts.append(f"""<aside><div>Escenario acumulado · {scenario["months"]} meses
+        parts.append(f"""<aside><div>Projected cumulative cash flow · {scenario["months"]} months
 <p>{escape(scenario["assumption"])}</p></div><strong>{fmt(scenario["cumulative_cash_flow"])}</strong></aside>""")
     parts.append(
-        "</main><footer>Informe privado · Fuente local · Confirma la cobertura del periodo antes de interpretar el resultado.</footer></body></html>"
+        "</main><footer>Private report · Local data · Confirm that the records cover the full period before interpreting the results.</footer></body></html>"
     )
     with path.open("x", encoding="utf-8") as f:
         if os.name != "nt":

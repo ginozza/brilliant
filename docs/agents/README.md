@@ -1,5 +1,7 @@
 # Specialists and Inference
 
+For automatic delegation in Codex, Claude Code or Antigravity, see [native subagents](../integrations/delegation.md). The CLI workflows below run separately. You can use client delegation without downloading a local generation model.
+
 ## Local Account-Free Path
 
 The reference model is [Qwen2.5 0.5B Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) (Q4_K_M quantization). Run `uv run brilliant models status` to check the local copy. On another machine, after initializing, run `uv run brilliant --approve models fetch` to download 491,400,032 bytes and verify its SHA-256 checksum. It is stored under `~/.cache/brilliant`, separate from data backups. To remove it, delete only the file reported by `models status`. You can replace it with a trusted file via `BRILLIANT_GGUF`.

@@ -10,6 +10,7 @@ def test_unavailable_model(tmp_path, monkeypatch):
     state = empty()
     provision(tmp_path, state, catalog(state)[0], ["engineering"])
     save(tmp_path, state)
+    assert "code-reviewer" in recall(tmp_path, "review regressions")
     assert "code-reviewer" in recall(tmp_path, "revisar regresiones")
 
 
@@ -21,7 +22,11 @@ def test_vectors(tmp_path):
     profiles = catalog(state)[0]
     provision(tmp_path, state, profiles, list(profiles))
     save(tmp_path, state)
+    # Keep Spanish paraphrases to exercise cross-language retrieval.
     for q, k in [
+        ("my app crashes on startup", "debug"),
+        ("my paycheck is too small for my bills", "budget"),
+        ("cómo organizar mis pagos mensuales", "budget"),
         ("mi aplicación se cae al iniciarla", "debug"),
         ("no me alcanza la plata para llegar a fin de mes", "budget"),
     ]:
@@ -29,7 +34,7 @@ def test_vectors(tmp_path):
         assert "E5 + BM25" in answer and k in answer
     from brilliant.hook import handle
 
-    assert not handle("antigravity", {"invocationNum": 1, "lastUserInput": "pruebas"})
+    assert not handle("antigravity", {"invocationNum": 1, "lastUserInput": "tests"})
 
 
 def test_workspace_selection(tmp_path):

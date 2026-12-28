@@ -258,6 +258,8 @@ def test_static_dashboard(run, tmp_path):
     run("--approve", "finance", "goal", "<img>", "500.00", "2")
     run("--approve", "finance", "report", "2026-12", "--html", out)
     body = out.read_text(encoding="utf-8")
+    assert '<html lang="en">' in body
+    assert "Cash flow · 2026-12" in body and "Current balances" in body
     assert (
         "default-src 'none'" in body and "<script>" not in body and "<img>" not in body
     )
@@ -270,7 +272,7 @@ def test_productivity_integration(run, tmp_path):
     from brilliant.core import empty, save
 
     state = empty()
-    state["projects"]["taller"] = {
+    state["projects"]["workshop"] = {
         "status": "active",
         "profiles": ["productivity"],
         "flows": ["plan"],
@@ -278,7 +280,7 @@ def test_productivity_integration(run, tmp_path):
     save(tmp_path, state)
 
     def local(*args):
-        return run("tasks", "--space", "taller", *args)
+        return run("tasks", "--space", "workshop", *args)
 
     local("add", "prep", "--at", "2026-12-02T23:45Z")
     local("add", "review", "--at", "2026-12-03T00:10Z")

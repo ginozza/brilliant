@@ -31,7 +31,7 @@ def model(args: Namespace) -> dict:
     price, variable, fixed = map(money, (args.price, args.variable, args.fixed))
     units = args.units
     if not 0 <= units <= 1_000_000_000:
-        raise ValueError("El volumen debe estar entre cero y mil millones.")
+        raise ValueError("Units must be between 0 and 1,000,000,000.")
     contribution = price - variable
     revenue = price * units
     profit = units * contribution - fixed

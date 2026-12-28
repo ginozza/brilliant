@@ -1,6 +1,6 @@
 # Brilliant in Every Windows Project
 
-See [semantic retrieval](semantic.md) first. Since 0.3.0, global rules fall back to MCP if the hook does not provide context. The installer also configures global hooks.
+The [installer](#install-or-update) sets up user hooks, MCP and client instructions. See [semantic retrieval](semantic.md) for diagnostics and [native delegation](delegation.md) for the conditions under which the client can launch specialists.
 
 The user service installs to `%LOCALAPPDATA%\Brilliant\bridge`. It works with the SSD disconnected. It is a separate installation from the source tree; editing one copy does not sync the other. After changing server code, re-run the environment install with clients closed.
 
@@ -8,11 +8,13 @@ The user service installs to `%LOCALAPPDATA%\Brilliant\bridge`. It works with th
 
 In Codex, follow the [activation and verification guide](codex.md) to approve the user hook after installing it.
 
-Start a new session in Codex, Claude Code, or Antigravity. Global rules request a short `brilliant_context` query per task. The query runs FTS5 and BM25 over installed profile workflows, specialists, and packaged guides, returning a procedure of up to 1,200 characters. The `brilliant_skill` tool delivers a single section when more instructions are needed. Checksums of shared skills are verified.
+Start a new session in Codex, Claude Code or Antigravity. When the hook supplies `[Brilliant:auto]`, the client can use the context directly. Otherwise, the user rules request one short `brilliant_context` query per task. The catalog combines FTS5 and BM25 with E5 when available and returns up to 1,200 characters. The `brilliant_skill` tool retrieves one section at a time. Brilliant verifies shared skill checksums.
 
 The cross-project catalog includes installed built-in profiles even if they are not active in the CLI. Profile activation still controls `workflows run`. The server shares only the built-in catalog and packaged documentation. It never exposes projects, personal notes, custom profiles, other local skills, financial records, or arbitrary files. Queries are not saved to a persistent index or sent to an API by Brilliant. The client may include queries and results in its own session with the model provider.
 
-The client applies the specialist instructions. Subagents are not spawned merely by selecting a role. The server has no write tools and executes no commands. To navigate code, the client can invoke `focus` in the working directory with its usual permissions. The map is partial, limited to 8 matches and 1,100 characters. It is neither vector search nor a guaranteed token saving. See the [benchmarks](../../benchmarks/context-windows.json).
+When the hook includes `[Brilliant:delegate]`, the parent client can assign independent work to native subagents if its permissions allow. Check the client trace for an actual launch. The catalog server has no write tools and executes no commands.
+
+The client can run `focus` in the working directory with its usual permissions. The symbol map includes up to eight matches in 1,100 characters. The command can also append E5 references from the [project index](../projects/vector-index.md). Token savings vary by task. See the [benchmarks](../../benchmarks/context-windows.json).
 
 Test from any project root in PowerShell:
 
@@ -26,12 +28,15 @@ A conversational check is to ask: "Use `brilliant_context` to review this projec
 
 ## Install or Update
 
-From the source directory, after initializing Brilliant at the default path with clients and `uv` available, run in a new terminal:
+Install `uv` and the three clients, then [initialize Brilliant](../installation/README.md) at the default path. The optional bridge and hook checks exercise the `engineering`, `creator-studio`, `automation` and `personal-finance` profiles. Check `uv run brilliant profiles list` and add any missing test profiles with `uv run brilliant profiles install NAME`. For a fresh installation with all profiles, use `uv run brilliant init --level full`.
+
+From the source directory, open a new PowerShell terminal and run the following.
 
 ```powershell
 $env:UV_PROJECT_ENVIRONMENT = "$env:LOCALAPPDATA\Brilliant\bridge"
 uv sync --locked --extra bridge --no-dev --no-editable --python 3.13 --reinstall-package brilliant-personal-os
 $py = "$env:UV_PROJECT_ENVIRONMENT\Scripts\python.exe"
+& $py -I -m brilliant.semantic --download
 & $py -I scripts\check_bridge.py $py
 & $py -I scripts\connect.py install --approve
 & $py -I scripts\connect.py status
@@ -39,7 +44,17 @@ codex mcp get brilliant
 claude mcp get brilliant
 ```
 
-Close that terminal to stop using the alternate environment. Rules live in `~/.codex/AGENTS.md`, `~/.claude/rules/brilliant.md`, and `~/.gemini/config/rules/brilliant.md`. Servers are registered in `~/.codex/config.toml`, via `claude mcp add` at `user` scope, and in `~/.gemini/config/mcp_config.json`. In Antigravity, open MCP Servers and refresh the list. If a trust prompt appears, verify the path matches the local environment. No per-repository configs were installed.
+When the installer changes settings, save the final folder name from the printed backup path as your rollback ID. On later runs with verified E5 weights already present, omit `--download` to rebuild the catalog locally. Close that terminal to stop using the alternate environment.
+
+The installer registers a reusable `brilliant-specialist` for each client. It leaves repository settings untouched.
+
+| Client | User rules | Native specialist | MCP registration |
+| --- | --- | --- | --- |
+| Codex | `~/.codex/AGENTS.md` | `~/.codex/agents/brilliant-specialist.toml` | `~/.codex/config.toml` |
+| Claude Code | `~/.claude/rules/brilliant.md` | `~/.claude/agents/brilliant-specialist.md` | `claude mcp add` at user scope |
+| Antigravity | `~/.gemini/config/rules/brilliant.md` | `~/.gemini/config/agents/brilliant-specialist.md` | `~/.gemini/config/mcp_config.json` |
+
+If a different agent definition already occupies one of these paths, review the conflict before retrying. In Antigravity, open MCP Servers and refresh the list. If a trust prompt appears, verify the path matches the local environment.
 
 On December 27, 2026, official documentation was consulted for [Codex](https://developers.openai.com/codex/guides/agents-md/), [MCP in Codex](https://developers.openai.com/codex/mcp/), [Claude Code](https://code.claude.com/docs/en/memory), [Antigravity rules](https://antigravity.google/docs/rules/?tab=ide), and [MCP in Antigravity](https://antigravity.google/docs/mcp/?tab=ide).
 

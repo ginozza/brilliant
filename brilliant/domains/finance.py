@@ -145,7 +145,7 @@ def handle(args: Namespace) -> dict | list:
                 "Compare effective annual rates for the same product type and term.",
                 "Sum installments, insurance, fees, and charges. Separate principal from interest.",
                 "Verify the current certification for the date and product type at Superintendencia Financiera.",
-                "To convert EA to a monthly rate use (1 + decimal EA)^(1/12) - 1.",
+                "Convert the effective annual rate (EAR) to a monthly rate with (1 + decimal EAR)^(1/12) - 1.",
             ],
             "source": "https://www.superfinanciera.gov.co/",
             "rates_included": False,
