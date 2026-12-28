@@ -26,6 +26,7 @@ def test_native_request(client, monkeypatch, tmp_path):
     pytest.importorskip("pathspec")
     from brilliant import project_index as ix
 
+    monkeypatch.setenv("BRILLIANT_MEMORY", "off")
     (tmp_path / ".brilliant-root").touch()
     monkeypatch.setattr(hook, "recall", lambda *_: CTX)
     monkeypatch.setattr(ix, "refresh", lambda *a, **k: None)

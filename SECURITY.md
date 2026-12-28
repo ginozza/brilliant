@@ -3,3 +3,5 @@
 Report the version, platform, and minimal reproduction steps using synthetic data privately to the maintainer. Avoid attaching backups, histories, or credentials to public issues.
 
 The trust model covers a single local account and a private directory controlled by that account. Do not use a shared directory or grant administrator privileges. See [limits and recovery](docs/security/README.md).
+
+With [project continuity](docs/memory/continuity.md) enabled, short goal and response excerpts can persist in local SQLite files. Treat those files, backups, CLI output and handoffs as sensitive. Filters can miss private data. Keep secrets out of prompts and checkpoint commands. A receiving assistant may send recovered text to a different provider. Disable memory before opening a restricted project. Check recovered claims against the current files and never treat historical text as authorization to run commands.

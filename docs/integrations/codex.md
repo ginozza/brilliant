@@ -1,6 +1,6 @@
 # Enabling Brilliant in Codex for Windows
 
-If you already see **[x]** and **Trust Trusted** on the Brilliant hook, leave it checked and skip to verification. User configuration applies to projects you open with that Codex profile.
+Look for **[x]** and **Trust Trusted** on each Brilliant hook. Leave trusted entries checked. Version 0.5.0 adds a separate **Stop** entry that may still need review even when **UserPromptSubmit** is trusted. User configuration applies to projects you open with that Codex profile.
 
 ## Approving the Hook
 
@@ -16,7 +16,8 @@ If you already see **[x]** and **Trust Trusted** on the Brilliant hook, leave it
 
    Windows may shorten folder names like `BRILLIANT` to `BRILLI~1`. If you do not recognize the executable or arguments, inspect the installation before approving.
 4. Select the Brilliant entry and accept the trust prompt if pending. Confirm it is enabled with **[x]** and **Trust** shows **Trusted**. Changes save automatically.
-5. Open a new conversation at the project root. If the command changes after an update, review it again.
+5. For automatic reply capture, open **Stop**. Check the same user configuration and Python executable, this time followed by `-I -m brilliant.completion codex`. Review and enable that hook separately. A trusted prompt hook can still record the goal if the completion hook is unavailable.
+6. Open a new conversation at the project root. If the command changes after an update, review it again. [Verify a handoff](../memory/continuity.md#verify-a-handoff) to check what was saved.
 
 ## Verifying a Real Run
 
@@ -57,4 +58,4 @@ Each session recorded two references, two roles, and one skill. Codex received p
 
 ## Disabling the Hook
 
-To disable automatic injection, uncheck only that entry in `/hooks`. Global rules and MCP remain available. See also the [official Codex hooks documentation](https://developers.openai.com/codex/hooks/).
+To disable automatic injection, uncheck the Brilliant **UserPromptSubmit** entry in `/hooks`. Disable its **Stop** entry as well to stop automatic reply capture. Global rules and MCP remain available. To keep retrieval but turn off project memory, use the [continuity controls](../memory/continuity.md#privacy-and-retention). See also the [official Codex hooks documentation](https://developers.openai.com/codex/hooks/).

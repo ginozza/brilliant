@@ -10,15 +10,21 @@ from datetime import datetime
 from pathlib import Path
 
 
-def is_brilliant_hook(hook):
+def is_brilliant_hook(hook, event="userPromptSubmit"):
     """Match the synchronous user command installed by scripts/connect.py."""
     command = (hook.get("command") or "").split()
     return (
         hook.get("source") == "user"
-        and hook.get("eventName") == "userPromptSubmit"
+        and hook.get("eventName") == event
         and hook.get("async") is False
         and len(command) == 5
-        and command[1:] == ["-I", "-m", "brilliant.hook", "codex"]
+        and command[1:]
+        == [
+            "-I",
+            "-m",
+            "brilliant.completion" if event == "stop" else "brilliant.hook",
+            "codex",
+        ]
         and command[0].lower().replace("\\", "/").endswith("/bridge/scripts/python.exe")
     )
 
@@ -53,7 +59,7 @@ def codex_status(roots):
             request(
                 "initialize",
                 {
-                    "clientInfo": {"name": "brilliant_check", "version": "0.4.0"},
+                    "clientInfo": {"name": "brilliant_check", "version": "0.5.0"},
                     "capabilities": {"experimentalApi": True},
                 },
                 1,
@@ -62,9 +68,13 @@ def codex_status(roots):
             data = request("hooks/list", {"cwds": roots}, 2)
             for entry in data["data"]:
                 matches = [
-                    {"trust": h["trustStatus"], "enabled": h["enabled"]}
+                    {
+                        "event": h["eventName"],
+                        "trust": h["trustStatus"],
+                        "enabled": h["enabled"],
+                    }
                     for h in entry["hooks"]
-                    if is_brilliant_hook(h)
+                    if is_brilliant_hook(h) or is_brilliant_hook(h, "stop")
                 ]
                 print(
                     "Codex",
@@ -112,6 +122,31 @@ if __name__ == "__main__":
                     "references",
                     "delegation_requested",
                     "project_error",
+                    "resumed",
+                    "memory_ms",
+                    "memory_chars",
+                    "memory_source",
+                    "prior_reply",
+                    "memory_error",
+                    "catalog_error",
                 )
             },
+        )
+    stops = log.with_name("completion-events.jsonl")
+    latest = {}
+    if stops.exists():
+        with stops.open(encoding="utf8") as stream:
+            for row in deque(stream, maxlen=5000):
+                try:
+                    event = json.loads(row)
+                    if event.get("test") is False:
+                        latest[event["client"]] = event
+                except (ValueError, KeyError, AttributeError):
+                    continue
+    for name, event in latest.items():
+        print(
+            name,
+            "Stop",
+            datetime.fromtimestamp(event["at"]).isoformat(timespec="seconds"),
+            event["state"],
         )

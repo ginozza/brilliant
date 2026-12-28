@@ -57,6 +57,10 @@ def parser():
     )
     focus.add_argument("query")
     focus.add_argument("--root", default=Path.cwd(), type=Path)
+    handoff = sub.add_parser("continuity", help="Resume work across clients in this project")
+    handoff.add_argument("action", choices=["status", "latest", "search", "save", "clear"])
+    handoff.add_argument("query", nargs="?")
+    handoff.add_argument("--root", type=Path, default=Path.cwd())
     index = sub.add_parser("index", help="Vector index for the current project")
     index.add_argument("action", choices=["sync", "search", "watch", "status"])
     index.add_argument("query", nargs="?")
@@ -190,6 +194,17 @@ def dispatch(a):
     if group in ("init", "install") and not (home / "state.json").exists():
         check(not any(home.iterdir()), "Select an empty directory for Brilliant")
         save(home, empty())
+    if group == "continuity":
+        from . import continuity
+        try:
+            from .project_index import root_for
+        except ImportError as exc:
+            raise ValueError("Install the bridge extra for project continuity") from exc
+        if op == "clear":
+            approval(a)
+        root = root_for(a.root.absolute())
+        check(root, "Select an enabled project root")
+        return continuity.command(root, op, a.query)
     if group == "index":
         from .project_index import activate, folder, refresh, root_for, search
 
@@ -370,7 +385,7 @@ def dispatch(a):
 
 def invoke(a):
     # The index uses its own per-root writer lock and never mutates global state.
-    if a.group in {"index", "focus"}:
+    if a.group in {"index", "focus", "continuity"}:
         return dispatch(a)
     home = a.home.expanduser().absolute()
     check(not home.is_symlink(), "Redirected directory")

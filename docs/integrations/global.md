@@ -2,6 +2,8 @@
 
 The [installer](#install-or-update) sets up user hooks, MCP and client instructions. See [semantic retrieval](semantic.md) for diagnostics and [native delegation](delegation.md) for the conditions under which the client can launch specialists.
 
+**Before upgrading to 0.5.0**, review [project continuity](../memory/continuity.md). Prompt hooks now save a short filtered goal for recognized projects. A separate completion hook can add an excerpt of the final reply. Use `.brilliant-memory-off` at a project root or start clients with `BRILLIANT_MEMORY=off` to skip continuity.
+
 The user service installs to `%LOCALAPPDATA%\Brilliant\bridge`. It works with the SSD disconnected. It is a separate installation from the source tree; editing one copy does not sync the other. After changing server code, re-run the environment install with clients closed.
 
 ## Using in a Project
@@ -10,7 +12,7 @@ In Codex, follow the [activation and verification guide](codex.md) to approve th
 
 Start a new session in Codex, Claude Code or Antigravity. When the hook supplies `[Brilliant:auto]`, the client can use the context directly. Otherwise, the user rules request one short `brilliant_context` query per task. The catalog combines FTS5 and BM25 with E5 when available and returns up to 1,200 characters. The `brilliant_skill` tool retrieves one section at a time. Brilliant verifies shared skill checksums.
 
-The cross-project catalog includes installed built-in profiles even if they are not active in the CLI. Profile activation still controls `workflows run`. The server shares only the built-in catalog and packaged documentation. It never exposes projects, personal notes, custom profiles, other local skills, financial records, or arbitrary files. Queries are not saved to a persistent index or sent to an API by Brilliant. The client may include queries and results in its own session with the model provider.
+The cross-project catalog includes installed built-in profiles even if they are inactive in the CLI. Profile activation still controls `workflows run`. The catalog MCP server shares only built-in procedures and packaged documentation. Project hooks handle files and continuity separately. The receiving client may include retrieved text in its session with the model provider.
 
 When the hook includes `[Brilliant:delegate]`, the parent client can assign independent work to native subagents if its permissions allow. Check the client trace for an actual launch. The catalog server has no write tools and executes no commands.
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0
+
+- Resume a task in another connected client from the same project directory. The prompt hook records the goal before the assistant replies. Completion hooks can add the latest outcome when the client supplies one.
+- Search [project handoffs](docs/memory/continuity.md) by topic, inspect local activity, save a short checkpoint or clear project history with approval.
+- **Privacy change.** The Windows integration now retains filtered excerpts locally. Review the [storage controls](docs/memory/continuity.md#privacy-and-retention) before upgrading. In Codex, review the new `Stop` hook separately.
+
 ## 0.4.0 · 2026-12-27
 
 Separate per-root E5 indexes, change detection and exclusions, local references in hooks, and index search/status commands.

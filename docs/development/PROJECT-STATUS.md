@@ -1,5 +1,9 @@
 # Brilliant · Acceptance Status
 
+## 0.5.0 · Project continuity
+
+Check [goal capture, reply capture and recall](../memory/continuity.md#verify-a-handoff) separately. A prompt event alone cannot establish that a provider completed the turn, that the receiving assistant used the handoff or that any reported changes exist on disk.
+
 ## 0.4.0 · Per-Project Indexes
 
 The local watcher was verified on Windows with two same-named roots. Activation depends on hooks, `focus` or `index watch`. See [guide and limits](../projects/vector-index.md).

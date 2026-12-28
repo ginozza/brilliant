@@ -10,7 +10,7 @@ Queries and procedures are encoded with `query:` and `passage:` prefixes, masked
 
 Hooks pass the beginning of the prompt to local search, capped at 1,200 characters and 192 encoder tokens. The client receives criteria for up to two specialists and steps from a verified skill. For suitable tasks the hook can include `[Brilliant:delegate]` to request [native delegation](delegation.md). The client controls launch and permissions.
 
-The index stores no prompt text. The client may send retrieved context to its configured model provider. `~/.brilliant/hook-events.jsonl` records the time, client, hook outcome, duration, retrieval metrics and number of requested delegations. Manual hook tests also generate events.
+The code index stores no prompt text. The separate [continuity store](../memory/continuity.md) retains short filtered goals and available reply excerpts. The client may send retrieved context to its configured model provider. `~/.brilliant/hook-events.jsonl` records the time, client, hook outcome, duration, retrieval metrics and number of requested delegations. Manual hook tests also generate events.
 
 - [Enabling Brilliant in Codex](codex.md). The `UserPromptSubmit` event in `~/.codex/hooks.json` requires personal approval. The global rule requests MCP as a fallback if automatic context is missing.
 - [Claude Code](https://code.claude.com/docs/en/hooks) uses `UserPromptSubmit` in `~/.claude/settings.json`. In two temporary directories, context, agent, and skill injection was observed in the real client request to a local test receiver; no provider response was requested.

@@ -4,7 +4,7 @@
   <p>Local project search and specialist workflows for Codex, Claude Code and Antigravity.</p>
 
   <p>
-    <a href="CHANGELOG.md"><img src="https://img.shields.io/static/v1?label=version&message=0.4.0&color=09090B&labelColor=27272A&style=flat-square" alt="Version 0.4.0"></a>
+    <a href="CHANGELOG.md"><img src="https://img.shields.io/static/v1?label=version&message=0.5.0&color=09090B&labelColor=27272A&style=flat-square" alt="Version 0.5.0"></a>
     <a href="LICENSE"><img src="https://img.shields.io/static/v1?label=license&message=MIT&color=09090B&labelColor=27272A&style=flat-square" alt="MIT License"></a>
     <a href="pyproject.toml"><img src="https://img.shields.io/static/v1?label=python&message=3.11%2B&color=09090B&labelColor=27272A&style=flat-square" alt="Python 3.11+"></a>
     <img src="https://img.shields.io/static/v1?label=platform&message=Windows%20%7C%20macOS%20%7C%20Linux&color=09090B&labelColor=27272A&style=flat-square" alt="Platforms: Windows, macOS, Linux">
@@ -14,16 +14,17 @@
 
 ---
 
-Brilliant finds the code and documents that matter to a task, selects a workflow and gives your coding assistant a short list of references. Each project has its own local index. For work that benefits from a second opinion, the assistant can delegate independent checks to native subagents.
+**Switch assistants without looking up a chat ID.** If you hit a usage limit in Claude Code, open the same project folder in Codex or Antigravity and type **Continue** or **Continúa**. With the [Windows integration](docs/integrations/global.md#install-or-update) active, Brilliant can recover the last goal even if the first assistant never finished its reply.
 
-> **Try it** — “Review the whole repository for calculation regressions and verify the test coverage against the contract.”
+Working on several tasks? Try **Resume the checkout rounding fix** to search the project's saved turns. Brilliant searches local records created after setup. It does not scan old chat transcripts. [See what gets saved and how to turn it off](docs/memory/continuity.md).
 
-With the Windows integration enabled, the review workflow can give a code reviewer the implementation and a QA engineer the tests. The parent checks their findings before proposing changes. A simple lookup stays in the current conversation.
+Each project also has its own code and document index. For a repository review, the assistant can give a code reviewer the implementation and a QA engineer the tests. The parent checks their findings before proposing changes.
 
 | Goal | Start here |
 | --- | --- |
 | Use the standalone CLI on Windows, macOS or Linux | [Quickstart](#quickstart) |
 | Connect your coding assistant on Windows | [Install the integration](docs/integrations/global.md#install-or-update) · [Approve the Codex hook](docs/integrations/codex.md) |
+| Resume work or troubleshoot missing context | [Project continuity](docs/memory/continuity.md) · [Verify a handoff](docs/memory/continuity.md#verify-a-handoff) |
 | Understand what runs and what it costs | [Delegation and controls](docs/integrations/delegation.md) · [Benchmarks](docs/benchmarking/README.md) |
 | Check privacy and project isolation | [Vector index](docs/projects/vector-index.md) · [Security](SECURITY.md) |
 
@@ -33,7 +34,7 @@ With the Windows integration enabled, the review workflow can give a code review
 2. **Decide.** The hook evaluates scope and independent work. It can request up to two specialists. The host controls tool access and actual launches.
 3. **Verify.** Inspect the client transcript for child results. The [diagnostic](docs/integrations/delegation.md#verify-a-real-run) distinguishes a request from a confirmed launch.
 
-Data lives under `~/.brilliant` by default. Search runs locally. Your assistant may send selected context to its configured provider, and child sessions can use additional credits.
+Search runs locally. Project continuity stores filtered goal and reply excerpts under `~/.brilliant/continuity`. Your assistant may send recovered context to its configured provider. Child sessions can use additional credits.
 
 ## Quickstart
 
@@ -89,9 +90,9 @@ On Linux and macOS, use `sh ai.sh` instead of `.\ai.ps1`. Review the [measured b
 | Area | Guides |
 |---|---|
 | **Setup & Ops** | [Getting Started](docs/getting-started/README.md) · [Installation & Updates](docs/installation/README.md) · [Troubleshooting](docs/troubleshooting/README.md) · [Backup & Restore](docs/backup-and-restore/README.md) · [Migration](docs/migration/README.md) |
-| **Core Concepts** | [Profiles](docs/profiles/README.md) · [Projects](docs/projects/README.md) · [Project Vector Index](docs/projects/vector-index.md) · [Agents & Inference](docs/agents/README.md) · [Skills](docs/skills/README.md) · [Memory](docs/memory/README.md) |
+| **Core Concepts** | [Profiles](docs/profiles/README.md) · [Projects](docs/projects/README.md) · [Project Vector Index](docs/projects/vector-index.md) · [Agents & Inference](docs/agents/README.md) · [Skills](docs/skills/README.md) · [Memory](docs/memory/README.md) · [Project Continuity](docs/memory/continuity.md) |
 | **Domains & Studio** | [Finance, Business, Research, Tasks & Automation](docs/domains/README.md) · [Creator Studio](docs/studio/README.md) · [Scheduling & Events](docs/automation/README.md) |
-| **Ecosystem & Clients** | [Tools](docs/tools/README.md) · [Adapters & Probes](docs/integrations/README.md) · [Global Windows Setup](docs/integrations/global.md) · [Semantic Hooks](docs/integrations/semantic.md) · [Codex Guide](docs/integrations/codex.md) · [Client Matrix](docs/research/compatibility-matrix.md) |
+| **Ecosystem & Clients** | [Tools](docs/tools/README.md) · [Adapters & Probes](docs/integrations/README.md) · [Global Windows Setup](docs/integrations/global.md) · [Semantic Hooks](docs/integrations/semantic.md) · [Delegation](docs/integrations/delegation.md) · [Codex Guide](docs/integrations/codex.md) · [Client Matrix](docs/research/compatibility-matrix.md) |
 | **Engineering & Trust** | [Architecture](docs/architecture/README.md) · [Security Limits](docs/security/README.md) · [Benchmarks](docs/benchmarking/README.md) · [Ecosystem Research](docs/research/ecosystem-landscape.md) |
 
 ## License
