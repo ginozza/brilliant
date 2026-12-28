@@ -8,23 +8,27 @@ This works for turns captured after [installing or updating the Windows integrat
 
 | Situation | What to type in the new client |
 | --- | --- |
-| Your provider stopped responding mid-task | `Continue` |
+| Your provider stopped responding mid-task | `Continue` or `Continúa` |
+| You want to pick up what another client was doing | `Work on what Claude was doing in this project` |
 | You switched from checkout work to a documentation task earlier | `Resume checkout rounding` |
 | You want a fresh answer without carrying over the last task | Ask the new question directly |
 
-Plain `Continue` selects the newest saved turn without searching the full history. A topic after `Resume` or `Retoma` triggers a search through the project's saved goals and progress. Keyword matching works without a model. Local E5 embeddings can find wording that differs from the original request. The first topical search can take longer while Brilliant builds the local vector cache.
+Plain `Continue` selects the newest saved turn without searching the full history. Natural-language handoff requests naming `codex`, `claude`, or `antigravity` (for example, *"trabaja en lo último que estaba haciendo Claude para este proyecto"*) target the latest saved turn from that client. A topic after `Resume` or `Retoma` triggers a search through the project's saved goals, actions, and progress. Keyword matching works without a model. Local E5 embeddings can find wording that differs from the original request. The first topical search can take longer while Brilliant builds the local vector cache.
 
 Use a distinctive file or feature name when several threads share a folder. If the topic has no match, Brilliant skips the handoff. Two folders with the same name, separate clones and nested project roots have separate histories. See [project discovery](../projects/vector-index.md).
 
 ## What survives a quota limit
 
-The prompt hook saves a short, filtered goal before the provider responds. If the request reaches the hook but the provider stops, the next client can recover that goal. Any changes made afterward may be missing from the record. Check the working tree, relevant files and tests before deciding what remains.
+1. **Goal (`UserPromptSubmit` / `PreInvocation`)**: saved before the provider responds.
+2. **Incremental actions (`PostToolUse`)**: mutating file edits and shell commands are appended as compact breadcrumbs (up to the last 8 actions, 500 characters) right after each tool finishes, before the next model call that could hit a quota limit.
+3. **Incremental model notes (`PostInvocation` on Antigravity)**: when the host exposes model output text, it is saved incrementally without waiting for `Stop`.
+4. **Working tree state on interrupted turns**: if a turn has no final reply (`completed=0`), `Continue` / `Resume` also attaches a compact `git status -sb` summary of modified file paths alongside `actions` and `interrupted: true`.
 
-| Source | Goal | Available progress |
-| --- | --- | --- |
-| Codex | `UserPromptSubmit` | `Stop` can supply the final assistant message when approved |
-| Claude Code | `UserPromptSubmit` | `Stop` can supply the final assistant message |
-| Antigravity | First `PreInvocation` | The documented `Stop` payload lacks assistant text. A checkpoint can supply progress. |
+| Source | Goal | Incremental progress | Final reply |
+| --- | --- | --- | --- |
+| Codex | `UserPromptSubmit` | `PostToolUse` (`actions`) | `Stop` (`last_assistant_message`) |
+| Claude Code | `UserPromptSubmit` | `PostToolUse` (`actions`) | `Stop` (`last_assistant_message`) |
+| Antigravity | First `PreInvocation` | `PostToolUse` (`actions`) + `PostInvocation` (when text is exposed) | `Stop` (lacks `lastAssistantMessage`; `ERROR` is logged as `interrupted`) |
 
 The global rules ask the parent assistant to save a short checkpoint when permitted. That depends on the client having time and permission to run a command. Brilliant does not read chat archives, hidden reasoning or terminal history to reconstruct lost steps. Work from before the upgrade can be seeded with a checkpoint.
 

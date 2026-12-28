@@ -51,12 +51,63 @@ def test_antigravity_does_not_treat_input_as_output():
         "terminationReason": "NO_TOOL_CALL",
     }
     assert completion.handle("antigravity", data) == "empty"
+    assert (
+        completion.handle("antigravity", data | {"terminationReason": "ERROR"})
+        == "interrupted"
+    )
     for change in (
         {"rootConversationId": "parent"},
-        {"terminationReason": "ERROR"},
+        {"terminationReason": "USER_CANCELED"},
         {"fullyIdle": False},
     ):
         assert completion.handle("antigravity", data | change) == "skipped"
+
+
+def test_post_tool_use_and_post_invocation_capture(monkeypatch, tmp_path):
+    actions = []
+    progress = []
+    monkeypatch.setitem(
+        sys.modules,
+        "brilliant.continuity",
+        SimpleNamespace(
+            record_action=lambda root, client, data, summary: actions.append(
+                (client, summary)
+            )
+            or True,
+            record_progress=lambda root, client, data, message, done=False: progress.append(
+                (client, message, done)
+            )
+            or True,
+        ),
+    )
+    monkeypatch.setattr(completion, "project_root", lambda _: tmp_path)
+    assert (
+        completion.handle(
+            "claude",
+            {
+                "session_id": "s1",
+                "hook_event_name": "PostToolUse",
+                "tool_name": "Edit",
+                "tool_input": {"file_path": str(tmp_path / "app.py")},
+            },
+            event="tool",
+        )
+        == "action"
+    )
+    assert (
+        completion.handle(
+            "antigravity",
+            {
+                "conversationId": "c1",
+                "hookEventName": "PostInvocation",
+                "response": {"text": "Updated app.py, running tests next."},
+            },
+            event="invocation",
+        )
+        == "progress"
+    )
+    assert actions == [("claude", "Edit app.py")]
+    assert progress == [("antigravity", "Updated app.py, running tests next.", False)]
 
 
 def test_failure_never_blocks_or_logs_content(monkeypatch, tmp_path, capsys):
@@ -92,8 +143,14 @@ def test_upgrade_preserves_existing_prompt_and_foreign_stop(client):
     result = json.loads(updated)
     if client == "antigravity":
         stop = result["brilliant"].pop("Stop")[0]
+        tool = result["brilliant"].pop("PostToolUse")[0]
+        inv = result["brilliant"].pop("PostInvocation")[0]
+        assert tool["command"] == f"{exe} -I -m brilliant.completion {client} --event tool"
+        assert inv["command"] == f"{exe} -I -m brilliant.completion antigravity --event invocation"
     else:
         stop = result["hooks"]["Stop"].pop()["hooks"][0]
+        tool = result["hooks"].pop("PostToolUse")[0]["hooks"][0]
+        assert tool["command"] == f"{exe} -I -m brilliant.completion {client} --event tool"
     assert stop["command"] == f"{exe} -I -m brilliant.completion {client}"
     assert result == doc
     with pytest.raises(RuntimeError):

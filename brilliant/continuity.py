@@ -5,6 +5,7 @@ import json
 import os
 import re
 import sqlite3
+import subprocess
 import time
 import unicodedata
 from contextlib import contextmanager
@@ -23,6 +24,12 @@ RESUME = re.compile(
     r"continua(?:r|mos)?|sigue|sigamos|seguimos|prosigue|retoma(?:r|mos)?|reanuda(?:r|mos)?|"
     r"en que (?:ibamos|quedamos)|donde (?:quedamos|lo dejamos))\b(.*)$"
 )
+HANDOFF_INTENT = re.compile(
+    r"(?:\b(?:trabaja|continua|retoma|sigue|termina|completa|work|pick up|finish|complete|continue|resume)\b"
+    r".*\b(?:lo ultimo|ultimo trabajo|ultima tarea|estaba haciendo|estabamos haciendo|dejo|left off|was doing|was working|were doing|last task|previous work|otro agente|otro cliente|another agent|another client|codex|claude|antigravity)\b)"
+    r"|(?:\b(?:que|what)\b.*\b(?:codex|claude|antigravity|otro agente|otro cliente|another agent|another client)\b.*\b(?:haciendo|trabajo|pendiente|doing|working|left off)\b)"
+)
+TARGET_CLIENT = re.compile(r"\b(codex|claude|antigravity)\b")
 ACK = re.compile(
     r"(?:thanks|thank you|gracias|muchas gracias|ok|vale|perfecto|listo|entendido|genial|bien)"
 )
@@ -34,7 +41,9 @@ FILLER = set(
         "estaba haciendo trabajando pendiente ayer hasta proceso dejo quede quedaste "
         "estabamos estabas cuota limite termino continue work working task last previous "
         "latest project session conversation please where left off from we you on the "
-        "with it this that codex claude antigravity code stopped yesterday app quota"
+        "with it this that codex claude antigravity code stopped yesterday app quota "
+        "trabaja termina completa finish complete agente agent asistente assistant "
+        "started empezo anterior"
     ).split()
 )
 PRIVATE = re.compile(
@@ -107,7 +116,10 @@ def store(root):
         db.execute("PRAGMA secure_delete=ON")
         db.execute("""CREATE TABLE IF NOT EXISTS turns(
             id INTEGER PRIMARY KEY, created REAL, client TEXT, sid TEXT, goal TEXT,
-            progress TEXT, completed INTEGER, resumed INTEGER, vector BLOB)""")
+            progress TEXT, completed INTEGER, resumed INTEGER, vector BLOB, actions TEXT DEFAULT '')""")
+        cols = {r[1] for r in db.execute("PRAGMA table_info(turns)")}
+        if "actions" not in cols:
+            db.execute("ALTER TABLE turns ADD COLUMN actions TEXT DEFAULT ''")
         with db:
             db.execute("DELETE FROM turns WHERE created < ?", (time.time() - TTL,))
         yield db
@@ -115,10 +127,10 @@ def store(root):
         db.close()
 
 
-def record(db, client, sid, goal, progress="", resumed=False, done=False):
+def record(db, client, sid, goal, progress="", resumed=False, done=False, actions=""):
     db.execute(
-        "INSERT INTO turns(created,client,sid,goal,progress,completed,resumed) VALUES(?,?,?,?,?,?,?)",
-        (time.time(), client, sid, goal, progress, done, resumed),
+        "INSERT INTO turns(created,client,sid,goal,progress,completed,resumed,actions) VALUES(?,?,?,?,?,?,?,?)",
+        (time.time(), client, sid, goal, progress, done, resumed, actions),
     )
     db.execute(
         "DELETE FROM turns WHERE id NOT IN (SELECT id FROM turns ORDER BY id DESC LIMIT ?)",
@@ -129,7 +141,7 @@ def record(db, client, sid, goal, progress="", resumed=False, done=False):
 def snapshot(row):
     if not row:
         return {}
-    return {
+    data = {
         "time": datetime.fromtimestamp(row["created"], timezone.utc).isoformat(
             timespec="seconds"
         ),
@@ -138,15 +150,49 @@ def snapshot(row):
         "last_note": row["progress"],
         "reply_captured": bool(row["completed"]),
     }
+    actions = row["actions"] if "actions" in row.keys() else ""
+    if actions:
+        data["actions"] = actions
+    if not row["completed"]:
+        data["interrupted"] = True
+    return data
 
 
-def rank(db, query):
+def git_summary(root: Path) -> str:
+    if not (root / ".git").exists():
+        return ""
+    try:
+        proc = subprocess.run(
+            ["git", "-C", str(root), "status", "-sb"],
+            capture_output=True,
+            text=True,
+            encoding="utf8",
+            timeout=1.5,
+            check=False,
+        )
+        if proc.returncode != 0 or not proc.stdout.strip():
+            return ""
+        lines = [line.strip() for line in proc.stdout.splitlines()[:8] if line.strip()]
+        text = " | ".join(lines)
+        return text[:300]
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def rank(db, query, client=None):
     """Search at most 100 excerpts. Cache local E5 passages on the first topical lookup."""
-    rows = db.execute("SELECT * FROM turns ORDER BY id DESC").fetchall()
+    if client:
+        rows = db.execute(
+            "SELECT * FROM turns WHERE client=? ORDER BY id DESC", (client,)
+        ).fetchall()
+    else:
+        rows = db.execute("SELECT * FROM turns ORDER BY id DESC").fetchall()
     terms = set(words(query)) - FILLER
     if not rows or not terms:
         return []
-    texts = [r["goal"] + " " + r["progress"] for r in rows]
+    texts = [
+        r["goal"] + " " + r["progress"] + " " + (r["actions"] or "") for r in rows
+    ]
     scores = [0.0] * len(rows)
     try:
         import numpy as np
@@ -199,6 +245,7 @@ def begin(root, client, data, prompt):
     )
     normalized = plain.strip(" ¿¡.!?")
     resume = RESUME.match(normalized)
+    nl_handoff = False
     if not resume and re.search(
         r"\b(quota|rate limit|cuota|tarifa|limite|creditos)\b", normalized
     ):
@@ -207,20 +254,37 @@ def begin(root, client, data, prompt):
             resume = RESUME.match(part.strip())
             if resume:
                 break
+    if not resume and HANDOFF_INTENT.search(normalized):
+        nl_handoff = True
+    target_match = TARGET_CLIENT.search(normalized) if (resume or nl_handoff) else None
+    target = target_match.group(1) if target_match else None
     with store(root) as db:
         # Retire unfinished requests in this session before accepting another reply.
         with db:
             db.execute("UPDATE turns SET sid=NULL WHERE sid=? AND completed=0", (sid,))
         if not goal or ACK.fullmatch(normalized):
             return ""
-        if not resume:
+        if not resume and not nl_handoff:
             with db:
                 record(db, client, sid, goal)
             return ""
-        topic = " ".join(w for w in words(resume[1]) if w not in FILLER)
+        raw_topic = resume[1] if resume else normalized
+        topic = " ".join(
+            w for w in words(raw_topic) if w not in FILLER and w != target
+        )
         if topic:
-            results = rank(db, topic)
+            results = rank(db, topic, client=target)
             previous = results[0] if results else None
+            if not previous and nl_handoff and target:
+                previous = db.execute(
+                    "SELECT * FROM turns WHERE client=? ORDER BY id DESC LIMIT 1",
+                    (target,),
+                ).fetchone()
+        elif target:
+            previous = db.execute(
+                "SELECT * FROM turns WHERE client=? ORDER BY id DESC LIMIT 1",
+                (target,),
+            ).fetchone()
         else:
             previous = db.execute(
                 "SELECT * FROM turns ORDER BY id DESC LIMIT 1"
@@ -229,12 +293,53 @@ def begin(root, client, data, prompt):
             return ""
         with db:
             record(
-                db, client, sid, previous["goal"], previous["progress"], resumed=True
+                db,
+                client,
+                sid,
+                previous["goal"],
+                previous["progress"],
+                resumed=True,
+                actions=previous["actions"] or "",
             )
-        return json.dumps(snapshot(previous), ensure_ascii=False)
+        data_out = snapshot(previous)
+        if not previous["completed"]:
+            git_state = git_summary(Path(root))
+            if git_state:
+                data_out["git_status"] = git_state
+        return json.dumps(data_out, ensure_ascii=False)
 
 
-def complete(root, client, data, message):
+def record_action(root, client, data, summary):
+    sid = session(client, data)
+    if not enabled(root) or child(data) or not sid:
+        return False
+    clean = excerpt(summary, 160)
+    if not clean:
+        return False
+    with store(root) as db, db:
+        row = db.execute(
+            "SELECT id, actions FROM turns WHERE client=? AND sid=? AND completed=0 ORDER BY id DESC LIMIT 1",
+            (client, sid),
+        ).fetchone()
+        if not row:
+            return False
+        items = [x for x in (row["actions"] or "").split(" | ") if x]
+        if items and items[-1] == clean:
+            return True
+        items.append(clean)
+        joined = " | ".join(items[-8:])
+        if len(joined) > 500:
+            joined = joined[-500:]
+            if " | " in joined:
+                joined = joined.split(" | ", 1)[1]
+        db.execute(
+            "UPDATE turns SET actions=?, vector=NULL WHERE id=?",
+            (joined, row["id"]),
+        )
+        return True
+
+
+def record_progress(root, client, data, message, *, done=False):
     sid = session(client, data)
     if not enabled(root) or child(data) or not sid:
         return False
@@ -243,10 +348,14 @@ def complete(root, client, data, message):
         return False
     with store(root) as db, db:
         result = db.execute(
-            "UPDATE turns SET progress=?,completed=1,vector=NULL WHERE client=? AND sid=? AND completed=0",
-            (progress, client, sid),
+            "UPDATE turns SET progress=?,completed=?,vector=NULL WHERE client=? AND sid=? AND completed=0",
+            (progress, int(done), client, sid),
         )
         return result.rowcount == 1
+
+
+def complete(root, client, data, message):
+    return record_progress(root, client, data, message, done=True)
 
 
 def command(root, action, query=None):

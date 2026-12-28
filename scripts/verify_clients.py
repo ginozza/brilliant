@@ -13,18 +13,22 @@ from pathlib import Path
 def is_brilliant_hook(hook, event="userPromptSubmit"):
     """Match the synchronous user command installed by scripts/connect.py."""
     command = (hook.get("command") or "").split()
-    return (
-        hook.get("source") == "user"
-        and hook.get("eventName") == event
-        and hook.get("async") is False
-        and len(command) == 5
-        and command[1:]
-        == [
+    expected = (
+        ["-I", "-m", "brilliant.completion", "codex", "--event", "tool"]
+        if event == "postToolUse"
+        else [
             "-I",
             "-m",
             "brilliant.completion" if event == "stop" else "brilliant.hook",
             "codex",
         ]
+    )
+    return (
+        hook.get("source") == "user"
+        and hook.get("eventName") == event
+        and hook.get("async") is False
+        and len(command) == len(expected) + 1
+        and command[1:] == expected
         and command[0].lower().replace("\\", "/").endswith("/bridge/scripts/python.exe")
     )
 
@@ -74,7 +78,9 @@ def codex_status(roots):
                         "enabled": h["enabled"],
                     }
                     for h in entry["hooks"]
-                    if is_brilliant_hook(h) or is_brilliant_hook(h, "stop")
+                    if is_brilliant_hook(h)
+                    or is_brilliant_hook(h, "stop")
+                    or is_brilliant_hook(h, "postToolUse")
                 ]
                 print(
                     "Codex",
