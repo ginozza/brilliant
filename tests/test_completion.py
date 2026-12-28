@@ -132,6 +132,9 @@ def test_copilot_hook_merge():
     assert merge("copilot", updated, exe) == updated
     result = json.loads(updated)
     assert result["version"] == 1
+    assert result["hooks"]["SessionStart"][0]["command"].endswith(
+        " -I -m brilliant.hook copilot"
+    )
     assert result["hooks"]["userPromptTransformed"][0]["command"].endswith(
         " -I -m brilliant.hook copilot"
     )

@@ -12,7 +12,33 @@ In Codex, follow the [activation and verification guide](codex.md) to approve th
 
 Start a new session in Copilot, Codex, Claude Code or Antigravity. When the hook supplies `[Brilliant:auto]`, the client can use the context directly. Otherwise, the user rules request one short `brilliant_context` query per task. The catalog combines FTS5 and BM25 with E5 when available and returns up to 1,200 characters. The `brilliant_skill` tool retrieves one section at a time. Brilliant verifies shared skill checksums.
 
-Copilot also registers a personal `brilliant` skill and recognizes `/brilliant` through its `userPromptTransformed` hook. `/brilliant` is not an autocomplete entry in the Copilot harness; the hook intercepts it when it reaches the runtime. Example: `/brilliant review authentication`.
+Copilot also registers a personal `brilliant` skill and recognizes `/brilliant` through its `userPromptTransformed` hook. The user hook uses Agent Host-compatible PascalCase events for `SessionStart`, `Stop` and `PostToolUse`; `/brilliant` remains camelCase because it is handled by the prompt mutation event. `/brilliant` is not an autocomplete entry in the Copilot harness; the hook intercepts it when it reaches the runtime. Example: `/brilliant review authentication`.
+
+### Agent Host migration
+
+The repository ships the Agent Host-compatible hook implementation, but the migration is executed by the Windows post-install step rather than by repository files or a live VS Code migration. Brilliant cannot move an existing VS Code/Local hook while Agent Host is running, and it cannot modify remote or managed hook sources.
+
+The installer writes this personal hook at `$COPILOT_HOME/hooks/brilliant.json` (normally `~/.copilot/hooks/brilliant.json`):
+
+| Agent Host event | Brilliant command |
+| --- | --- |
+| `SessionStart` | `brilliant.hook copilot` |
+| `userPromptTransformed` | `brilliant.hook copilot` |
+| `Stop` | `brilliant.completion copilot` |
+| `PostToolUse` | `brilliant.completion copilot --event tool` |
+
+Run it only after the bridge has been synchronized and preferably with Copilot closed:
+
+```powershell
+Set-Location D:\brilliant
+$py = "$env:LOCALAPPDATA\Brilliant\bridge\Scripts\python.exe"
+& $py -I scripts\connect.py install --client copilot --approve
+& $py -I scripts\connect.py status --client copilot
+```
+
+The migration backs up changed personal files before writing them. It refuses to overwrite a customized Brilliant skill or a conflicting hook entry. Open a new Agent Host session and verify the hook from **Copilot → Customizations → Hooks**. The Hooks page and the actual session log are the final acceptance checks: a file on disk does not prove that folder trust, enterprise policy or runtime settings allowed execution.
+
+The migration does not migrate or remove repository hooks, legacy Local-format hooks, Claude plugin hooks, organization-managed hooks or cloud-session hooks. Existing repository instructions and MCP configurations remain separate. Cloud and remote Agent Host environments need their own hook configuration because local user hooks are not copied into the sandbox.
 
 The cross-project catalog includes installed built-in profiles even if they are inactive in the CLI. Profile activation still controls `workflows run`. The catalog MCP server shares only built-in procedures and packaged documentation. Project hooks handle files and continuity separately. The receiving client may include retrieved text in its session with the model provider.
 

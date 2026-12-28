@@ -179,6 +179,10 @@ def merge_hooks(client, data, exe):
         doc["version"] = 1
         config = doc.setdefault("hooks", {})
         events = {
+            "SessionStart": (
+                f"{exe} -I -m brilliant.hook copilot",
+                None,
+            ),
             "userPromptTransformed": (
                 f"{exe} -I -m brilliant.hook copilot",
                 None,
@@ -197,6 +201,7 @@ def merge_hooks(client, data, exe):
             entry = {"type": "command", "command": command}
             if matcher:
                 entry["matcher"] = matcher
+            entry["timeoutSec"] = 45
             handlers = config.setdefault(event, [])
             require(isinstance(handlers, list), f"Invalid {event} hook")
             existing = [
@@ -205,7 +210,7 @@ def merge_hooks(client, data, exe):
                 if isinstance(h, dict) and h.get("type", "command") == "command"
                 and (
                     "brilliant.hook copilot" in h.get("command", "")
-                    if event == "userPromptTransformed"
+                    if event in {"SessionStart", "userPromptTransformed"}
                     else "brilliant.completion copilot" in h.get("command", "")
                 )
             ]

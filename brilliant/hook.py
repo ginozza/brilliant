@@ -27,15 +27,25 @@ def project_root(data):
 def handle(client, data, metrics=None):
     ag = client == "antigravity"
     cp = client == "copilot"
+    cp_event = data.get("hook_event_name") or data.get("hookEventName")
     if ag and data.get("invocationNum", 0) != 0:
         return {}
-    prompt = data.get("lastUserInput" if ag else "prompt", "")
+    prompt = data.get(
+        "lastUserInput"
+        if ag
+        else "prompt",
+        data.get("initial_prompt") or data.get("initialPrompt") or "",
+    )
     cp_slash = False
     if cp and isinstance(prompt, str):
         match = re.match(r"(?i)^/brilliant(?:\s+(.+))?$", prompt.strip())
         if match:
             cp_slash = True
             prompt = match.group(1) or "Review this project and activate Brilliant."
+    if cp and cp_event == "SessionStart" and (
+        not isinstance(prompt, str) or not prompt.strip()
+    ):
+        prompt = "Review this project and activate Brilliant."
     if not isinstance(prompt, str) or not prompt.strip():
         return {}
     if metrics is None:
@@ -123,6 +133,8 @@ def handle(client, data, metrics=None):
     if ag:
         return {"injectSteps": [{"systemMessage": {"systemMessage": msg}}]}
     if cp:
+        if cp_event in {"SessionStart", "UserPromptSubmit"}:
+            return {"additionalContext": msg}
         transformed = (
             data.get("transformedPrompt")
             or data.get("transformed_prompt")

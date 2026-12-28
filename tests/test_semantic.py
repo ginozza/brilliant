@@ -62,6 +62,25 @@ def test_copilot_prompt_transformed_hook(tmp_path, monkeypatch):
     assert result["modifiedTransformedPrompt"].endswith("Original Copilot prompt")
 
 
+def test_copilot_agent_host_session_start(tmp_path, monkeypatch):
+    from brilliant import hook
+
+    root = tmp_path / "project"
+    root.mkdir()
+    (root / ".brilliant-root").touch()
+    monkeypatch.setattr(hook, "recall", lambda *_: "Skill engineering")
+    result = hook.handle(
+        "copilot",
+        {
+            "brilliantTest": True,
+            "hook_event_name": "SessionStart",
+            "session_id": "copilot-session",
+            "cwd": str(root),
+        },
+    )
+    assert "[Brilliant:auto]" in result["additionalContext"]
+
+
 def test_copilot_brilliant_slash_alias(tmp_path, monkeypatch):
     from brilliant import hook
 

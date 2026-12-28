@@ -2,6 +2,8 @@
 
 For Copilot, Codex, Claude Code and Antigravity on Windows, start with [global installation](global.md#install-or-update). Then check [Codex hook approval](codex.md), [semantic retrieval](semantic.md) and [native delegation](delegation.md). The project exports below are optional.
 
+For Copilot Agent Host, the personal hook migration runs in the post-install step. See [the Agent Host migration section](global.md#agent-host-migration) for event names, scope and live-session verification.
+
 ## Single-Provider Project
 
 Use a new directory. Before starting, install the `engineering` profile. Active profiles contribute instructions. Explicitly include each skill you want to export.
