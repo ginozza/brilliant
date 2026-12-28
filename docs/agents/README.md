@@ -1,6 +1,6 @@
 # Specialists and Inference
 
-For automatic delegation in Codex, Claude Code or Antigravity, see [native subagents](../integrations/delegation.md). The CLI workflows below run separately. You can use client delegation without downloading a local generation model.
+For automatic delegation in Copilot, Codex, Claude Code or Antigravity, see [native subagents](../integrations/delegation.md). The CLI workflows below run separately. You can use client delegation without downloading a local generation model.
 
 ## Local Account-Free Path
 

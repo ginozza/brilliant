@@ -4,7 +4,12 @@ import os
 import re
 import unicodedata
 
-TOOLS = {"codex": "spawn_agent", "claude": "Agent", "antigravity": "invoke_subagent"}
+TOOLS = {
+    "codex": "spawn_agent",
+    "claude": "Agent",
+    "antigravity": "invoke_subagent",
+    "copilot": "subagent",
+}
 GROUPS = (
     r"review\w*|audit\w*|revis\w*|inspect\w*|evaluat\w*|anali[sz]\w*",
     r"test\w*|qa|regresion\w*|regression\w*|prueb\w*|valid\w*|verif\w*",

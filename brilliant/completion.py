@@ -7,7 +7,7 @@ from pathlib import Path
 
 from .hook import project_root
 
-CLIENTS = {"codex", "claude", "antigravity"}
+CLIENTS = {"codex", "claude", "antigravity", "copilot"}
 
 
 def _session_id(client, data):
@@ -16,7 +16,7 @@ def _session_id(client, data):
         if data.get("rootConversationId", session) != session:
             return None
         return session
-    return data.get("session_id")
+    return data.get("session_id") or data.get("sessionId")
 
 
 def _tool_summary(root, data):

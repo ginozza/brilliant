@@ -26,10 +26,10 @@ RESUME = re.compile(
 )
 HANDOFF_INTENT = re.compile(
     r"(?:\b(?:trabaja|continua|retoma|sigue|termina|completa|work|pick up|finish|complete|continue|resume)\b"
-    r".*\b(?:lo ultimo|ultimo trabajo|ultima tarea|estaba haciendo|estabamos haciendo|dejo|left off|was doing|was working|were doing|last task|previous work|otro agente|otro cliente|another agent|another client|codex|claude|antigravity)\b)"
-    r"|(?:\b(?:que|what)\b.*\b(?:codex|claude|antigravity|otro agente|otro cliente|another agent|another client)\b.*\b(?:haciendo|trabajo|pendiente|doing|working|left off)\b)"
+    r".*\b(?:lo ultimo|ultimo trabajo|ultima tarea|estaba haciendo|estabamos haciendo|dejo|left off|was doing|was working|were doing|last task|previous work|otro agente|otro cliente|another agent|another client|codex|claude|antigravity|copilot)\b)"
+    r"|(?:\b(?:que|what)\b.*\b(?:codex|claude|antigravity|copilot|otro agente|otro cliente|another agent|another client)\b.*\b(?:haciendo|trabajo|pendiente|doing|working|left off)\b)"
 )
-TARGET_CLIENT = re.compile(r"\b(codex|claude|antigravity)\b")
+TARGET_CLIENT = re.compile(r"\b(codex|claude|antigravity|copilot)\b")
 ACK = re.compile(
     r"(?:thanks|thank you|gracias|muchas gracias|ok|vale|perfecto|listo|entendido|genial|bien)"
 )
@@ -41,7 +41,7 @@ FILLER = set(
         "estaba haciendo trabajando pendiente ayer hasta proceso dejo quede quedaste "
         "estabamos estabas cuota limite termino continue work working task last previous "
         "latest project session conversation please where left off from we you on the "
-        "with it this that codex claude antigravity code stopped yesterday app quota "
+        "with it this that codex claude antigravity copilot code stopped yesterday app quota "
         "trabaja termina completa finish complete agente agent asistente assistant "
         "started empezo anterior"
     ).split()
@@ -73,7 +73,10 @@ def digest(value):
 
 def session(client, data):
     value = (
-        data.get("session_id") or data.get("conversationId") or data.get("thread_id")
+        data.get("session_id")
+        or data.get("sessionId")
+        or data.get("conversationId")
+        or data.get("thread_id")
     )
     turn = data.get("turn_id") or data.get("turnId") or ""
     return digest(json.dumps([client, value, turn])) if value else None

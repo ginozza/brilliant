@@ -21,7 +21,7 @@ The pinned registry includes `brilliant skills scan obsidian-markdown` and `bril
 
 Brilliant pins [17 MIT-licensed skills](https://github.com/emilkowalski/skills/tree/3ee2f065beba5b627beba0217d79d17b9c2a8423/skills) with checksums for the complete folders. Run `brilliant skills search swift` to inspect a registry entry. Install individual skills into Brilliant with `brilliant --approve skills install write-swift`.
 
-To add all 17 to Brilliant and the local user directories for Codex, Claude Code and Antigravity, review the pinned checkout and run these commands from the Brilliant repository.
+To add all 17 to Brilliant and the local user directories for Copilot, Codex, Claude Code and Antigravity, review the pinned checkout and run these commands from the Brilliant repository.
 
 ```sh
 git -c core.autocrlf=false clone https://github.com/emilkowalski/skills.git ../emil-skills

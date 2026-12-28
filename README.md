@@ -1,7 +1,7 @@
 <div align="center">
   <img src="docs/assets/logo.svg" alt="Brilliant logo" width="96" height="96" />
   <h1>Brilliant</h1>
-  <p>Local project search and specialist workflows for Codex, Claude Code and Antigravity.</p>
+  <p>Local project search and specialist workflows for Copilot, Codex, Claude Code and Antigravity.</p>
 
   <p>
     <a href="CHANGELOG.md"><img src="https://img.shields.io/static/v1?label=version&message=0.5.0&color=09090B&labelColor=27272A&style=flat-square" alt="Version 0.5.0"></a>
@@ -68,7 +68,7 @@ The Markdown report includes a symbol map and a workflow guide. The standalone C
 
 ## Global Client Integration (Windows)
 
-[Connect Codex, Claude Code, and Antigravity](docs/integrations/global.md) to Brilliant's read-only local MCP server, hooks, and per-project vector index. From the repository, you can test retrieval and symbol navigation directly:
+[Connect Copilot, Codex, Claude Code, and Antigravity](docs/integrations/global.md) to Brilliant's read-only local MCP server, hooks, and per-project vector index. From the repository, you can test retrieval and symbol navigation directly:
 
 ```sh
 uv run brilliant recall "review code and regressions"

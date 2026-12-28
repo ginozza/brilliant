@@ -7,6 +7,7 @@
 | [Codex](https://developers.openai.com/codex/subagents/) | `~/.codex/agents/brilliant-specialist.toml` | `spawn_agent` |
 | [Claude Code](https://code.claude.com/docs/en/sub-agents) | `~/.claude/agents/brilliant-specialist.md` | `Agent` |
 | [Antigravity](https://antigravity.google/docs/subagents/) | `~/.gemini/config/agents/brilliant-specialist.md` | `invoke_subagent` |
+| [Copilot](https://code.visualstudio.com/docs/agents/run/subagents) | `~/.copilot/agents/brilliant-specialist.agent.md` | subagent delegation |
 
 ## How the decision works
 

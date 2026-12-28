@@ -124,6 +124,25 @@ def test_failure_never_blocks_or_logs_content(monkeypatch, tmp_path, capsys):
     assert "private" not in log and json.loads(log)["state"] == "error"
 
 
+def test_copilot_hook_merge():
+    config = runpy.run_path(str(CONNECT))
+    merge = config["merge_hooks"]
+    exe = "C:/bridge/Scripts/python.exe"
+    updated = merge("copilot", None, exe)
+    assert merge("copilot", updated, exe) == updated
+    result = json.loads(updated)
+    assert result["version"] == 1
+    assert result["hooks"]["userPromptTransformed"][0]["command"].endswith(
+        " -I -m brilliant.hook copilot"
+    )
+    assert result["hooks"]["Stop"][0]["command"].endswith(
+        " -I -m brilliant.completion copilot"
+    )
+    assert result["hooks"]["PostToolUse"][0]["command"].endswith(
+        " -I -m brilliant.completion copilot --event tool"
+    )
+
+
 @pytest.mark.parametrize("client", ["claude", "codex", "antigravity"])
 def test_upgrade_preserves_existing_prompt_and_foreign_stop(client):
     config = runpy.run_path(str(CONNECT))
@@ -172,3 +191,15 @@ def test_managed_rule_upgrade_only_changes_exact_previous_block():
     assert config["changes"]("codex_rules", updated) == updated
     with pytest.raises(RuntimeError):
         config["changes"]("codex_rules", previous.replace(b"Brilliant hook", b"custom"))
+
+
+def test_client_selection_excludes_other_clients():
+    config = runpy.run_path(str(CONNECT))
+    keys = config["selected_keys"](["copilot"])
+    assert set(keys) == {
+        "copilot_rules",
+        "copilot_mcp",
+        "copilot_hook",
+        "copilot_agent",
+        "copilot_skill",
+    }

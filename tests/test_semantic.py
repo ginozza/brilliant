@@ -37,6 +37,51 @@ def test_vectors(tmp_path):
     assert not handle("antigravity", {"invocationNum": 1, "lastUserInput": "tests"})
 
 
+def test_copilot_prompt_transformed_hook(tmp_path, monkeypatch):
+    from brilliant import hook
+
+    root = tmp_path / "project"
+    root.mkdir()
+    (root / ".brilliant-root").touch()
+    monkeypatch.setattr(
+        hook,
+        "recall",
+        lambda _home, _query: "engineering · review\ncode-reviewer → Review code.\nSkill engineering",
+    )
+    result = hook.handle(
+        "copilot",
+        {
+            "brilliantTest": True,
+            "sessionId": "copilot-session",
+            "cwd": str(root),
+            "prompt": "Review the authentication module",
+            "transformedPrompt": "Original Copilot prompt",
+        },
+    )
+    assert "[Brilliant:auto]" in result["modifiedTransformedPrompt"]
+    assert result["modifiedTransformedPrompt"].endswith("Original Copilot prompt")
+
+
+def test_copilot_brilliant_slash_alias(tmp_path, monkeypatch):
+    from brilliant import hook
+
+    root = tmp_path / "project"
+    root.mkdir()
+    (root / ".brilliant-root").touch()
+    monkeypatch.setattr(hook, "recall", lambda *_: "")
+    result = hook.handle(
+        "copilot",
+        {
+            "brilliantTest": True,
+            "sessionId": "copilot-session",
+            "cwd": str(root),
+            "prompt": "/brilliant review authentication",
+        },
+    )
+    assert "[Brilliant:slash]" in result["modifiedTransformedPrompt"]
+    assert "Task: review authentication" in result["modifiedTransformedPrompt"]
+
+
 def test_workspace_selection(tmp_path):
     pytest.importorskip("pathspec")
     from brilliant.hook import project_root

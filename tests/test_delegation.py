@@ -38,7 +38,10 @@ def test_native_request(client, monkeypatch, tmp_path):
     assert TOOLS[client] in result and "brilliant-specialist" in result
     assert "code-reviewer, qa-engineer" in result
     assert metrics["delegation_requested"] == 2
-    assert QUERY not in result and QUERY not in str(metrics)
+    if client == "copilot":
+        assert QUERY in result
+    else:
+        assert QUERY not in result and QUERY not in str(metrics)
     (tmp_path / ".brilliant-off").touch()
     assert "[Brilliant:delegate]" not in json.dumps(hook.handle(client, data))
     if client == "antigravity":
@@ -89,3 +92,24 @@ def test_agent_files():
         )
         assert agent["name"] == "brilliant-specialist"
         assert "Never delegate" in doc
+
+
+def test_copilot_mcp_and_rules():
+    config = runpy.run_path(str(Path(__file__).parents[1] / "scripts/connect.py"))
+    make = config["changes"]
+    raw = make("copilot_mcp", None)
+    doc = json.loads(raw)
+    assert doc["mcpServers"]["brilliant"] == config["SPEC"]
+    assert make("copilot_mcp", raw) == raw
+    with pytest.raises(RuntimeError):
+        make(
+            "copilot_mcp",
+            json.dumps(
+                {"mcpServers": {"brilliant": {"command": "another-server"}}}
+            ).encode(),
+        )
+    rules = make("copilot_rules", None)
+    assert b"<!-- Brilliant:start -->" in rules
+    skill = make("copilot_skill", None)
+    assert b"name: brilliant" in skill
+    assert make("copilot_skill", skill) == skill

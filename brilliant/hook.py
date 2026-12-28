@@ -1,6 +1,7 @@
 """Fail open. Only metadata goes into the event log."""
 
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -25,9 +26,16 @@ def project_root(data):
 
 def handle(client, data, metrics=None):
     ag = client == "antigravity"
+    cp = client == "copilot"
     if ag and data.get("invocationNum", 0) != 0:
         return {}
     prompt = data.get("lastUserInput" if ag else "prompt", "")
+    cp_slash = False
+    if cp and isinstance(prompt, str):
+        match = re.match(r"(?i)^/brilliant(?:\s+(.+))?$", prompt.strip())
+        if match:
+            cp_slash = True
+            prompt = match.group(1) or "Review this project and activate Brilliant."
     if not isinstance(prompt, str) or not prompt.strip():
         return {}
     if metrics is None:
@@ -87,6 +95,7 @@ def handle(client, data, metrics=None):
         and not ctx.startswith("Client skill:")
         and not refs
         and not handoff
+        and not cp_slash
     ):
         return {}
     msg = (
@@ -113,6 +122,27 @@ def handle(client, data, metrics=None):
         msg += "\nNo current references. Before reading files, run focus with task terms at the project root."
     if ag:
         return {"injectSteps": [{"systemMessage": {"systemMessage": msg}}]}
+    if cp:
+        transformed = (
+            data.get("transformedPrompt")
+            or data.get("transformed_prompt")
+            or data.get("prompt")
+        )
+        if not isinstance(transformed, str):
+            return {}
+        if cp_slash:
+            task = prompt
+            return {
+                "modifiedTransformedPrompt": (
+                    "[Brilliant:slash] Use the Brilliant main prompt below. "
+                    "Call brilliant_context once, load the relevant skill if needed, "
+                    "and verify the project before acting.\n"
+                    + msg
+                    + "\nTask: "
+                    + task
+                )
+            }
+        return {"modifiedTransformedPrompt": msg + "\n\n" + transformed}
     return {
         "hookSpecificOutput": {
             "hookEventName": "UserPromptSubmit",

@@ -10,7 +10,9 @@ The user service installs to `%LOCALAPPDATA%\Brilliant\bridge`. It works with th
 
 In Codex, follow the [activation and verification guide](codex.md) to approve the user hook after installing it.
 
-Start a new session in Codex, Claude Code or Antigravity. When the hook supplies `[Brilliant:auto]`, the client can use the context directly. Otherwise, the user rules request one short `brilliant_context` query per task. The catalog combines FTS5 and BM25 with E5 when available and returns up to 1,200 characters. The `brilliant_skill` tool retrieves one section at a time. Brilliant verifies shared skill checksums.
+Start a new session in Copilot, Codex, Claude Code or Antigravity. When the hook supplies `[Brilliant:auto]`, the client can use the context directly. Otherwise, the user rules request one short `brilliant_context` query per task. The catalog combines FTS5 and BM25 with E5 when available and returns up to 1,200 characters. The `brilliant_skill` tool retrieves one section at a time. Brilliant verifies shared skill checksums.
+
+Copilot also registers a personal `brilliant` skill and recognizes `/brilliant` through its `userPromptTransformed` hook. `/brilliant` is not an autocomplete entry in the Copilot harness; the hook intercepts it when it reaches the runtime. Example: `/brilliant review authentication`.
 
 The cross-project catalog includes installed built-in profiles even if they are inactive in the CLI. Profile activation still controls `workflows run`. The catalog MCP server shares only built-in procedures and packaged documentation. Project hooks handle files and continuity separately. The receiving client may include retrieved text in its session with the model provider.
 
@@ -30,7 +32,7 @@ A conversational check is to ask: "Use `brilliant_context` to review this projec
 
 ## Install or Update
 
-Install `uv` and the three clients, then [initialize Brilliant](../installation/README.md) at the default path. The optional bridge and hook checks exercise the `engineering`, `creator-studio`, `automation` and `personal-finance` profiles. Check `uv run brilliant profiles list` and add any missing test profiles with `uv run brilliant profiles install NAME`. For a fresh installation with all profiles, use `uv run brilliant init --level full`.
+Install `uv` and the available clients, then [initialize Brilliant](../installation/README.md) at the default path. The optional bridge and hook checks exercise the `engineering`, `creator-studio`, `automation` and `personal-finance` profiles. Check `uv run brilliant profiles list` and add any missing test profiles with `uv run brilliant profiles install NAME`. For a fresh installation with all profiles, use `uv run brilliant init --level full`.
 
 From the source directory, open a new PowerShell terminal and run the following.
 
@@ -46,6 +48,13 @@ codex mcp get brilliant
 claude mcp get brilliant
 ```
 
+To configure only one client, limit the installation with `--client`:
+
+```powershell
+& $py -I scripts\connect.py install --client copilot --approve
+& $py -I scripts\connect.py status --client copilot
+```
+
 When the installer changes settings, save the final folder name from the printed backup path as your rollback ID. On later runs with verified E5 weights already present, omit `--download` to rebuild the catalog locally. Close that terminal to stop using the alternate environment.
 
 The installer registers a reusable `brilliant-specialist` for each client. It leaves repository settings untouched.
@@ -55,6 +64,7 @@ The installer registers a reusable `brilliant-specialist` for each client. It le
 | Codex | `~/.codex/AGENTS.md` | `~/.codex/agents/brilliant-specialist.toml` | `~/.codex/config.toml` |
 | Claude Code | `~/.claude/rules/brilliant.md` | `~/.claude/agents/brilliant-specialist.md` | `claude mcp add` at user scope |
 | Antigravity | `~/.gemini/config/rules/brilliant.md` | `~/.gemini/config/agents/brilliant-specialist.md` | `~/.gemini/config/mcp_config.json` |
+| Copilot | `$COPILOT_HOME/copilot-instructions.md` (normally `~/.copilot/copilot-instructions.md`) | `$COPILOT_HOME/agents/brilliant-specialist.agent.md` | `$COPILOT_HOME/mcp-config.json` |
 
 If a different agent definition already occupies one of these paths, review the conflict before retrying. In Antigravity, open MCP Servers and refresh the list. If a trust prompt appears, verify the path matches the local environment.
 

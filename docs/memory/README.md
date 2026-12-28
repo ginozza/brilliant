@@ -1,6 +1,6 @@
 # Memory
 
-Use [project continuity](continuity.md) to pick up recent work across Codex, Claude Code and Antigravity. Use the explicit notes below for decisions you want to keep beyond the handoff retention window. Clearing one store leaves the other intact.
+Use [project continuity](continuity.md) to pick up recent work across Copilot, Codex, Claude Code and Antigravity. Use the explicit notes below for decisions you want to keep beyond the handoff retention window. Clearing one store leaves the other intact.
 
 ## Explicit notes
 
